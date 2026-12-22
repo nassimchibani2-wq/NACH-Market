@@ -12,7 +12,7 @@ const path = require('path');
  if(!(await page.locator('#money').innerText()).includes('12')) throw new Error('Starting balance not rendered');
  await page.locator('[data-tab="stock"]').click();
  await page.waitForFunction(()=>document.querySelector('#panel').innerText.includes('مخزون'));
- await page.locator('button[data-action="catalog"]').click();
+ await page.locator('footer button[data-action="catalog"]').click();
  await page.waitForSelector('.overlay [data-buy="water"]');
  await page.locator('.overlay [data-buy="water"][data-qty="5"]').click();
  await page.locator('#save').click();
