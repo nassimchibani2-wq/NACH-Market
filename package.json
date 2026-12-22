@@ -9,11 +9,13 @@
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never",
     "pack": "electron-builder --dir",
-    "release": "electron-builder --win nsis --x64 --publish always"
+    "release": "electron-builder --win nsis --x64 --publish always",
+    "test:smoke": "node tests/smoke.cjs"
   },
   "devDependencies": {
     "electron": "^34.0.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "playwright": "^1.58.2"
   },
   "build": {
     "appId": "com.nachstudios.nachmarket",
