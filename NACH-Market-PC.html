@@ -909,7 +909,8 @@ function project(x,y,z,out){
 const ROOM={x0:-11,x1:11,z0:-8,z1:7,h:3.2};
 const ROWZ=[-6.8,-4.2,-1.6,1.0];
 const BAYX=i=>-5.25+i*1.5;
-const slotPos=s=>({x:BAYX(s%6),z:ROWZ[Math.floor(s/6)]});
+function shelfRow(r){const d={style:'metal',color:'silver',levels:3,dz:0};return Object.assign(d,(G&&G.shelfRows&&G.shelfRows[r])||{})}
+const slotPos=s=>{const row=Math.floor(s/6),cfg=shelfRow(row);return{x:BAYX(s%6),z:ROWZ[row]+(cfg.dz||0)}};
 const standPos=s=>{const p=slotPos(s);return{x:p.x,z:p.z+1.3}};
 const QX=5.7,QZ0=1.8,QDZ=.95,QMAX=6;
 const qPos=i=>({x:QX,z:QZ0+i*QDZ});
@@ -923,10 +924,8 @@ const ZONES=[
   {k:'door',x:DOOR.x,z:4.9,r:1.7,t:'باب المحل',v:'افتح المحل',ax:-1,az:6.6}
 ];
 for(let s=0;s<NSLOT;s++){const p=standPos(s);ZONES.push({k:'shelf',s,x:p.x,z:p.z,r:.95,t:'',v:'الرف',ax:p.x,az:p.z-1.3})}
-const OBST=[
-  ...ROWZ.map(z=>[-6.0,3.0,z-.32,z+.32]),
-  [6.45,7.55,-.1,3.7],[-10.9,-9.2,-7.3,-4.9],[-10.9,-9.2,-2.7,-.3],[7.7,10.5,-7.6,-4.0],[10.15,10.95,-.4,4.0]
-];
+const OBST=[...ROWZ.map(z=>[-6.0,3.0,z-.32,z+.32]),[6.45,7.55,-.1,3.7],[-10.9,-9.2,-7.3,-4.9],[-10.9,-9.2,-2.7,-.3],[7.7,10.5,-7.6,-4.0],[10.15,10.95,-.4,4.0]];
+function rebuildShelfNavigation(){for(let r=0;r<4;r++){const z=ROWZ[r]+(shelfRow(r).dz||0);OBST[r]=[-6.0,3.0,z-.32,z+.32];for(let c=0;c<6;c++){const zone=ZONES.find(v=>v.k==='shelf'&&v.s===r*6+c),p=slotPos(r*6+c),stand=standPos(r*6+c);if(zone){zone.x=stand.x;zone.z=stand.z;zone.ax=p.x;zone.az=p.z-1.3}}}}
 const PB={x0:-10.45,x1:10.45,z0:-7.4,z1:6.5};
 function collide(p,r){
   p.x=clamp(p.x,PB.x0,PB.x1);p.z=clamp(p.z,PB.z0,PB.z1);
@@ -1007,14 +1006,7 @@ function buildMain(){
   boxG(a,-1,H+.06,Rm.z1,2,.12,.18,0,rim);
   for(const x of [-2,0])boxG(a,x,H/2,Rm.z1,.14,H,.22,0,[.2,.28,.5]);
   boxG(a,-1,.012,6.3,1.7,.02,.9,0,[.55,.16,.16]);
-  /* الرفوف */
-  const wood=[.62,.45,.28],steel=[.86,.88,.93],dark=[.3,.33,.42];
-  for(let r=0;r<4;r++){const z=ROWZ[r];
-    for(let c=0;c<6;c++){const x=BAYX(c);
-      boxG(a,x,.95,z-.27,1.5,1.9,.05,0,steel);
-      boxG(a,x,.06,z,1.5,.12,.56,0,dark);
-      for(const y of [.16,.66,1.16])boxG(a,x,y,z,1.5,.04,.54,0,steel)}
-    for(let c=0;c<=6;c++)boxG(a,BAYX(0)-.75+c*1.5,.95,z,.05,1.9,.56,0,[.7,.73,.8])}
+  /* الرفوف تُرسم ديناميكياً في buildProducts */
   /* ثلاجات الجدار الخلفي */
   for(let i=0;i<8;i++){boxG(a,-6+i*1.7,1.05,-7.55,1.5,2.1,.7,0,[.8,.9,.96]);boxG(a,-6+i*1.7,1.05,-7.17,1.3,1.8,.04,0,[.55,.8,.92])}
   /* الكاشير */
@@ -1055,34 +1047,34 @@ function buildMain(){
 
 /* ================= مجسمات تتغير: الرفوف والمخزن ================= */
 function buildProducts(){
-  const a=[];const cap=shelfCap();
+  const a=[],finishes={metal:{silver:[.78,.82,.89],black:[.22,.25,.32],blue:[.25,.42,.72],white:[.92,.94,.97]},wood:{silver:[.62,.39,.2],black:[.28,.16,.1],blue:[.48,.29,.17],white:[.78,.58,.37]},premium:{silver:[.82,.72,.42],black:[.24,.25,.3],blue:[.35,.48,.68],white:[.9,.87,.75]},industrial:{silver:[.42,.48,.56],black:[.16,.19,.24],blue:[.2,.35,.55],white:[.68,.72,.77]}};
+  for(let row=0;row<4;row++){
+    const cfg=shelfRow(row),z=ROWZ[row]+(cfg.dz||0),finish=(finishes[cfg.style]||finishes.metal)[cfg.color]||finishes.metal.silver,back=cfg.style==='wood'?[.43,.27,.16]:cfg.style==='premium'?[.32,.35,.42]:cfg.style==='industrial'?[.2,.23,.28]:[.3,.33,.42],levels=clamp(cfg.levels||3,2,4);
+    for(let col=0;col<6;col++){
+      const x=BAYX(col),pid=G.slots[row*6+col];
+      boxG(a,x,.95,z-.27,1.5,1.9,.05,0,back);boxG(a,x,.06,z,1.5,.12,.56,0,finish);
+      for(let lv=0;lv<levels;lv++){const y=.16+lv*.5;boxG(a,x,y,z,1.5,.045,.54,0,finish);boxG(a,x,y+.035,z+.275,1.48,.055,.035,0,finish)}
+      boxG(a,x-.72,.95,z,.055,1.9,.56,0,finish);boxG(a,x+.72,.95,z,.055,1.9,.56,0,finish);
+      if(cfg.style==='premium')boxG(a,x,.95,z-.305,1.42,1.82,.025,0,[.92,.72,.25]);
+      if(pid>=0)boxG(a,x,1.82,z+.305,1.18,.12,.025,0,cfg.style==='wood'?[.95,.82,.62]:[.92,.94,.98]);
+    }
+  }
   for(let s=0;s<NSLOT;s++){
-    const pid=G.slots[s],p=slotPos(s);
-    boxG(a,p.x,1.84,p.z,1.5,.24,.6,0,pid>=0?hsl(prodVis(pid).hue,.62,.5):[.66,.69,.76]);
+    const pid=G.slots[s],p=slotPos(s),cfg=shelfRow(Math.floor(s/6)),levels=clamp(cfg.levels||3,2,4);
     if(pid<0)continue;
-    const price=String(Math.round(gprice(pid)));
-    for(const y of [.66,1.16]){boxG(a,p.x,y-.005,p.z+.285,.5,.13,.02,0,[1,.86,.2]);
-      glyphs(price,.018,(dx,dy)=>boxG(a,p.x+dx,y-.041+dy,p.z+.298,.017,.017,.004,0,[.05,.05,.08]))}
+    const cap=shelfCap(pid),price=String(Math.round(gprice(pid)));
+    for(let lv=0;lv<levels;lv++){const y=.16+lv*.5;boxG(a,p.x,y+.08,p.z+.285,.5,.13,.02,0,[1,.86,.2]);glyphs(price,.018,(dx,dy)=>boxG(a,p.x+dx,y+.044+dy,p.z+.298,.017,.017,.004,0,[.05,.05,.08]))}
     const qty=G.shelf[pid]||0;if(qty<=0)continue;
-    const n=clamp(Math.ceil(qty/cap*15),1,15),v=prodVis(pid);
-    for(let i=0;i<n;i++){
-      const lvl=Math.floor(i/5),col=i%5;
-      const jx=((pid*7+i*13)%10-5)*.006,x=p.x+(col-2)*.29+jx,y0=[.18,.68,1.18][lvl];
-      if(v.t==='cyl'){cylG(a,x,y0+v.h/2,p.z+.04,v.w/2,v.h,v.w/2,v.col,10);
-        cylG(a,x,y0+v.h*.45,p.z+.04,v.w/2+.004,v.h*.3,v.w/2+.004,[.96,.95,.9],10);
-        const cap_=v.h>.2;cylG(a,x,y0+v.h+(cap_?.025:.008),p.z+.04,cap_?.025:v.w/2,cap_?.05:.016,cap_?.025:v.w/2,cap_?v.col2:[.75,.77,.8],10)}
+    const n=clamp(Math.ceil(qty/cap*levels*5),1,levels*5),v=prodVis(pid);
+    for(let i=0;i<n;i++){const lvl=Math.floor(i/5),col=i%5,jx=((pid*7+i*13)%10-5)*.006,x=p.x+(col-2)*.29+jx,y0=.18+lvl*.5;
+      if(v.t==='cyl'){cylG(a,x,y0+v.h/2,p.z+.04,v.w/2,v.h,v.w/2,v.col,10);cylG(a,x,y0+v.h*.45,p.z+.04,v.w/2+.004,v.h*.3,v.w/2+.004,[.96,.95,.9],10);const cap_=v.h>.2;cylG(a,x,y0+v.h+(cap_?.025:.008),p.z+.04,cap_?.025:v.w/2,cap_?.05:.016,cap_?.025:v.w/2,cap_?v.col2:[.75,.77,.8],10)}
       else if(v.t==='sph')sphG(a,x,y0+v.h/2,p.z+.04,v.w/2,v.h/2,v.w/2,v.col,5,8);
-      else{boxG(a,x,y0+v.h/2,p.z+.04,v.w,v.h,v.d,0,v.col);
-        boxG(a,x,y0+v.h*.5,p.z+.04+v.d/2,v.w*.8,v.h*.34,.006,0,[.97,.96,.92]);boxG(a,x,y0+v.h*.5,p.z+.045+v.d/2,v.w*.55,v.h*.08,.004,0,v.col2)}}}
-  /* كراتين المخزن على المنصّة */
-  boxG(a,9.1,.08,-5.8,2.8,.16,3.6,0,[.58,.42,.26]);
-  let stockUnits=0;for(const k in G.stock)stockUnits+=G.stock[k];
-  const nb=Math.min(30,Math.ceil(stockUnits/12));
-  for(let i=0;i<nb;i++){const col=i%4,row=Math.floor(i/4)%3,lay=Math.floor(i/12);
-    const x=8.0+col*.7,z=-7.1+row*1.15,y=.16+lay*.5+.25;
-    boxG(a,x,y,z,.6,.5,.9,((i*37)%7-3)*.02,[.78,.6,.38]);boxG(a,x,y+.255,z,.12,.01,.92,((i*37)%7-3)*.02,[.9,.82,.6])}
+      else{boxG(a,x,y0+v.h/2,p.z+.04,v.w,v.h,v.d,0,v.col);boxG(a,x,y0+v.h*.5,p.z+.04+v.d/2,v.w*.8,v.h*.34,.006,0,[.97,.96,.92]);boxG(a,x,y0+v.h*.5,p.z+.045+v.d/2,v.w*.55,v.h*.08,.004,0,v.col2)}
+    }
+  }
+  boxG(a,9.1,.08,-5.8,2.8,.16,3.6,0,[.58,.42,.26]);let stockUnits=0;for(const k in G.stock)stockUnits+=G.stock[k];const nb=Math.min(30,Math.ceil(stockUnits/12));
+  for(let i=0;i<nb;i++){const col=i%4,row=Math.floor(i/4)%3,lay=Math.floor(i/12),x=8.0+col*.7,z=-7.1+row*1.15,y=.16+lay*.5+.25;boxG(a,x,y,z,.6,.5,.9,((i*37)%7-3)*.02,[.78,.6,.38]);boxG(a,x,y+.255,z,.12,.01,.92,((i*37)%7-3)*.02,[.9,.82,.6])}
   return a}
-
 /* ================= الإضاءة حسب وقت اليوم ================= */
 function setLightT(t){ // 0 صباح، .5 ظهر، 1 مساء
   const lerp=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
@@ -1134,7 +1126,7 @@ const P={x:-1,z:4.6,ry:Math.PI,ph:0,moving:false,look:{shirt:[.96,.97,1],pants:[
 const INPUT={jx:0,jy:0,keys:{}};
 
 const glevel=()=>{let n=1;while(G.xp>=GLV(n+1))n++;return n};
-const shelfCap=()=>12+6*(G.shelfLv||0)+10*G.staff.filter(s=>s.role==='stocker').length;
+const shelfCap=(pid)=>{const base=12+6*(G.shelfLv||0)+10*G.staff.filter(s=>s.role==='stocker').length;if(!Number.isInteger(pid))return base;const slot=G.slots.indexOf(pid),row=slot>=0?Math.floor(slot/6):-1,levels=row>=0?shelfRow(row).levels:3;return Math.max(5,base+(levels-3)*5)};
 const gprice=i=>G.prices[i]||GP[i].price;
 const gcount=r=>G.staff.filter(s=>s.role===r).length;
 const gstock=()=>Object.values(G.stock).reduce((t,q)=>t+q,0);
@@ -1148,7 +1140,7 @@ const gevent=()=>{G.ev=Math.random()<.35?pick(GEVENTS).k:null};
 const markDirty=()=>{ST.dirty=true};
 
 function gnew(){
-  const g={v:1,cash:60000,day:1,rep:30,dirt:10,xp:0,cap:300,shelfLv:0,stock:{},shelf:{},slots:Array(NSLOT).fill(-1),prices:{},staff:[],log:[],ev:null,served:0,
+  const g={v:1,cash:60000,day:1,rep:30,dirt:10,xp:0,cap:300,shelfLv:0,shelfRows:Array.from({length:4},()=>({style:'metal',color:'silver',levels:3,dz:0})),shelfStyles:['metal'],stock:{},shelf:{},slots:Array(NSLOT).fill(-1),prices:{},staff:[],log:[],ev:null,served:0,
     seed:Math.floor(Math.random()*1e6),up:{},missions:[],quick:false,vib:true,best:0};
   G=g;
   const starter=GP.filter(p=>GUNLOCK[p.ci]<=1).sort((a,b)=>b.pop-a.pop).slice(0,9);
@@ -1156,8 +1148,8 @@ function gnew(){
   gevent();genMissions();return g}
 function gsave(){if(G&&ST.phase!=='open'){ls.set(SAVEKEY,G);if(cloudUser)cloudSave().catch(e=>cloudStatus('تعذرت المزامنة: '+(e.message||'خطأ')))}}
 function gload(){const g=ls.get(SAVEKEY);if(!g||!Array.isArray(g.slots)||g.slots.length!==NSLOT||typeof g.cash!=='number')return false;
-  g.up=g.up||{};g.shelf=g.shelf||{};g.stock=g.stock||{};g.missions=g.missions||[];g.staff=g.staff||[];g.log=g.log||[];g.prices=g.prices||{};
-  G=g;if(!G.missions.length)genMissions();return true}
+  g.up=g.up||{};g.shelf=g.shelf||{};g.stock=g.stock||{};g.missions=g.missions||[];g.staff=g.staff||[];g.log=g.log||[];g.prices=g.prices||{};g.shelfStyles=g.shelfStyles||['metal'];g.shelfRows=Array.from({length:4},(_,i)=>Object.assign({style:'metal',color:'silver',levels:3,dz:0},(g.shelfRows||[])[i]||{}));
+  G=g;rebuildShelfNavigation();if(!G.missions.length)genMissions();return true}
 function vib(ms){try{if(G&&G.vib!==false&&navigator.vibrate)navigator.vibrate(ms)}catch{}}
 
 function gxp(n){const a=glevel();G.xp+=Math.round(n);const b=glevel();if(b>a){SFX.play('level');vib([40,40,80]);toast(`ارتقيت إلى المستوى ${b}! أقسام ومهام جديدة`,'good')}}
@@ -1166,7 +1158,7 @@ function genMissions(){
   G.missions=el.map(m=>({id:m.id,n:m.n(L),done:false}))}
 function slotOf(pid){return G.slots.indexOf(pid)}
 function ensureSlot(pid){if(slotOf(pid)>=0)return true;const f=G.slots.indexOf(-1);if(f<0)return false;G.slots[f]=pid;markDirty();return true}
-function fillShelf(pid){const cap=shelfCap();const need=Math.max(0,cap-(G.shelf[pid]||0)),have=G.stock[pid]||0,m=Math.min(need,have);
+function fillShelf(pid){const cap=shelfCap(pid);const need=Math.max(0,cap-(G.shelf[pid]||0)),have=G.stock[pid]||0,m=Math.min(need,have);
   if(m>0){G.shelf[pid]=(G.shelf[pid]||0)+m;G.stock[pid]=have-m;if(!G.stock[pid])delete G.stock[pid];markDirty()}return m}
 function fillAll(){let t=0;G.slots.forEach(p=>{if(p>=0)t+=fillShelf(p)});return t}
 function clearSlot(s){const pid=G.slots[s];if(pid<0)return;const q=G.shelf[pid]||0;if(q){G.stock[pid]=(G.stock[pid]||0)+q}delete G.shelf[pid];G.slots[s]=-1;markDirty()}
