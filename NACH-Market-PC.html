@@ -196,6 +196,31 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .ck button:active{background:#2e4a8f}
 .ck .op{background:#3a2c6e}.ck .cl2{grid-column:span 2;background:#5a2a2a}.ck .eq{grid-column:span 2;background:var(--brand-d)}
 
+/* ---- NACH 1.0.6 visual refresh ---- */
+#app{background:radial-gradient(ellipse at 50% 38%,#183b65 0%,#0b1830 56%,#050b18 100%)}
+#gl{background:linear-gradient(145deg,#a9d5f1 0%,#d4e7f4 48%,#8bb7d2 100%)}
+#boot{justify-content:center;align-items:flex-start;text-align:right;padding:clamp(24px,5vw,72px);background:
+ radial-gradient(ellipse at 76% 24%,rgba(25,123,190,.16),transparent 44%),
+ linear-gradient(90deg,rgba(4,10,25,.96) 0%,rgba(5,14,34,.88) 42%,rgba(5,14,34,.24) 100%),
+ linear-gradient(0deg,rgba(4,10,25,.9),transparent 75%)}
+#boot .logo{font-size:clamp(42px,7vw,78px);text-align:right;letter-spacing:-.04em;text-shadow:0 8px 32px #000}
+#boot .logo em{color:#5bd6ff;text-shadow:0 0 28px rgba(51,190,255,.42)}
+#boot p{max-width:490px;text-align:right;font-size:16px;line-height:1.9;color:#e3efff;margin:18px 0 24px}
+#boot .how{grid-template-columns:repeat(3,minmax(105px,1fr));max-width:500px;margin:0 0 22px}
+#boot .how div{background:rgba(10,26,52,.78);border-color:rgba(108,190,255,.28);padding:12px;border-radius:15px;backdrop-filter:blur(10px)}
+#boot .how b{color:#65d8ff}
+#boot .bx{width:min(100%,420px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#boot .btn{min-height:54px;border-radius:15px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#boot .btn:not(.gold){background:rgba(35,92,151,.82);border:1px solid rgba(130,205,255,.28)}
+#boot .btn.gold{background:linear-gradient(135deg,#4fd6ff,#1875ce);color:#04182b}
+#cloudAccount{max-width:420px;width:100%;background:rgba(5,15,34,.76)!important;border-color:rgba(110,190,255,.24)!important;backdrop-filter:blur(12px)}
+#sheet .sh{background:linear-gradient(160deg,#142c50,#09172d 72%);border-color:rgba(100,190,255,.25);box-shadow:0 24px 80px rgba(0,0,0,.45)}
+#sheet .sh header h2{color:#72d9ff}
+.btn{background:linear-gradient(135deg,#278bd7,#1760b4)}
+.btn.gold{background:linear-gradient(135deg,#5bd8ff,#2384d1);color:#04182b}
+.tab.on{background:#167bc1}
+.chip{background:rgba(7,23,47,.84);border-color:rgba(112,190,255,.22)}
+#menuBtn,.tb{background:rgba(7,23,47,.9);border-color:rgba(112,190,255,.28)}
 /* ---- boot ---- */
 #boot{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
   padding:24px var(--gr) 28px var(--gl);background:linear-gradient(180deg,rgba(6,12,30,.15) 0%,rgba(6,12,30,.55) 45%,rgba(6,12,30,.92) 100%);touch-action:none}
@@ -978,10 +1003,10 @@ function buildMain(){
   for(let x=-30;x<30;x+=4)boxG(a,x,0,20,1.8,.012,.14,0,[.92,.92,.88]);
   for(let x=-18;x<=18;x+=3)boxG(a,x,0,12.6,.1,.012,4.6,0,[.95,.95,.92]);
   /* أرضية المحل: بلاط */
-  for(let i=0;i<22;i++)for(let j=0;j<15;j++){const c=(i+j)%2?[.95,.96,.98]:[.85,.89,.96];flo(Rm.x0+i,Rm.z0+j,Rm.x0+i+1,Rm.z0+j+1,0,c)}
+  for(let i=0;i<22;i++)for(let j=0;j<15;j++){const c=(i+j)%2?[.22,.32,.43]:[.16,.25,.36];flo(Rm.x0+i,Rm.z0+j,Rm.x0+i+1,Rm.z0+j+1,0,c)}
   /* الجدران (تُرى من الداخل فقط) */
   const wall=(P,n,c)=>quad1(a,P,n,c);
-  const lo=[.24,.42,.82],up=[.96,.94,.88],H=Rm.h,M=1.0;
+  const lo=[.055,.16,.29],up=[.12,.23,.36],H=Rm.h,M=1.0;
   const wz=(z,x0,x1,n)=>{wall([[x0,0,z],[x1,0,z],[x1,M,z],[x0,M,z]],n,lo);wall([[x0,M,z],[x1,M,z],[x1,H,z],[x0,H,z]],n,up)};
   const wx=(x,z0,z1,n)=>{wall([[x,0,z0],[x,0,z1],[x,M,z1],[x,M,z0]],n,lo);wall([[x,M,z0],[x,M,z1],[x,H,z1],[x,H,z0]],n,up)};
   wz(Rm.z0,Rm.x0,Rm.x1,[0,0,1]);wx(Rm.x0,Rm.z0,Rm.z1,[1,0,0]);wx(Rm.x1,Rm.z0,Rm.z1,[-1,0,0]);
@@ -992,10 +1017,10 @@ function buildMain(){
   wall([[-2,2.5,Rm.z1],[0,2.5,Rm.z1],[0,H,Rm.z1],[-2,H,Rm.z1]],[0,0,-1],up);
   /* سقف وإنارة سقفية (تُرى من الأسفل فقط) */
   const ceil=(x0,z0,x1,z1,y,c)=>quad1(a,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],[0,-1,0],c);
-  ceil(Rm.x0,Rm.z0,Rm.x1,Rm.z1,H,[2.84,2.85,2.87]);
-  for(let x=-8;x<=8;x+=4)for(let k=0;k<5;k++){const z=-5.5+k*2.6;ceil(x-.75,z-.22,x+.75,z+.22,H-.01,[2.62,2.66,2.72]);ceil(x-.68,z-.16,x+.68,z+.16,H-.02,[3,3,2.97])}
+  ceil(Rm.x0,Rm.z0,Rm.x1,Rm.z1,H,[.055,.09,.15]);
+  for(let x=-8;x<=8;x+=4)for(let k=0;k<5;k++){const z=-5.5+k*2.6;ceil(x-.75,z-.22,x+.75,z+.22,H-.01,[.12,.23,.34]);ceil(x-.68,z-.16,x+.68,z+.16,H-.02,[.35,.82,1.05])}
   /* لافتة NACH Market: داخلية فوق الباب وخارجية على الواجهة */
-  boxG(a,-1,2.86,Rm.z1-.04,3.5,.56,.05,0,[.08,.2,.5]);
+  boxG(a,-1,2.86,Rm.z1-.04,3.5,.56,.05,0,[.025,.11,.23]);
   glyphs('NACH MARKET',.07,(dx,dy)=>boxG(a,-1-dx,2.72+dy,Rm.z1-.08,.068,.068,.02,0,[2.99,2.99,2.99]));
   boxG(a,-1,3.75,Rm.z1+.1,7,1,.14,0,[.08,.2,.5]);
   glyphs('NACH MARKET',.14,(dx,dy)=>boxG(a,-1+dx,3.47+dy,Rm.z1+.19,.136,.136,.04,0,[3,2.86,2.3]));
@@ -1621,12 +1646,36 @@ UI.summary=function(S){
 
 /* ---------- القائمة والمساعدة ---------- */
 function openMenu(){
-  openSheet({title:'القائمة',html:`<div class="stack"><button class="btn" data-m="go">تابع اللعب</button><button class="btn soft" data-m="help">كيف تلعب؟</button><button class="btn soft" data-m="set">الإعدادات والحفظ</button><button class="btn ghost" data-m="home">الشاشة الرئيسية</button></div>`});
+  openSheet({title:'قائمة NACH Market',html:`<div class="stack">
+    <button class="btn" data-m="go">▶ متابعة اللعب</button>
+    <button class="btn soft" data-m="set">⚙ الإعدادات</button>
+    <button class="btn soft" data-m="tips">💡 نصائح اللعب</button>
+    <button class="btn soft" data-m="help">📘 دليل اللعبة</button>
+    <button class="btn ghost" data-m="home">⌂ الشاشة الرئيسية</button>
+    <button class="btn bad" data-m="exit">⏻ خروج من اللعبة</button>
+    <div class="hint" style="text-align:center">NACH Market 3D • الإصدار 1.0.6</div>
+  </div>`});
   $('.bd','#sheet').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;
     if(k==='go')closeSheet();
     if(k==='help'){closeSheet();openHelp()}
+    if(k==='tips'){closeSheet();openTips()}
     if(k==='set'){closeSheet();openOffice('set')}
-    if(k==='home'){gsave();closeSheet();toHome()}}}
+    if(k==='home'){gsave();closeSheet();toHome()}
+    if(k==='exit'){gsave();if(confirm('هل تريد الخروج من NACH Market؟')){closeSheet();window.close()}}
+  }}
+function openTips(){
+  const tips=[
+    ['ابدأ بالمنتجات المطلوبة','راقب مهام اليوم واشترِ المنتجات التي تساعدك على إنجازها للحصول على مكافآت إضافية.'],
+    ['لا تفرغ رفوفك','حافظ على وجود كمية كافية من المنتجات الأكثر شعبية لتقليل الزبائن الذين يغادرون دون شراء.'],
+    ['وازن أسعارك','رفع السعر يزيد الربح لكل قطعة، لكن السعر المرتفع جداً قد يجعل الزبائن يرفضون الشراء.'],
+    ['وسّع المخزن عند الحاجة','إذا امتلأ المخزن باستمرار، اشترِ ترقية السعة من مكتب الإدارة.'],
+    ['استثمر في الموظفين','موظف الكاشير يساعدك في خدمة الزبائن، وموظفو التنظيف يحافظون على نظافة المتجر.'],
+    ['انتبه إلى اللصوص','راقب تنبيهات اللعبة وتحرك بسرعة نحو اللص قبل أن يغادر المتجر.'],
+    ['احفظ تقدمك','استخدم الحفظ من الإعدادات قبل إغلاق اللعبة أو تجربة تغييرات كبيرة.']
+  ];
+  openSheet({title:'نصائح تساعدك على النجاح',html:`<div class="stack">${tips.map((t,i)=>`<div class="li"><div class="th sm">${['🛒','📦','🏷️','🏬','👥','🚨','💾'][i]}</div><div class="t"><b>${i+1}. ${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}</div>`,footer:'<button class="btn gold" id="tipsOk" style="flex:1">فهمت، لنبدأ</button>'});
+  $('#tipsOk').onclick=closeSheet
+}
 function openHelp(){
   openSheet({title:'كيف تلعب؟',html:`<div class="stack">
     <div class="li"><div class="t"><b>1. اطلب البضاعة</b><small>امشِ إلى المورد (الشاشة الزرقاء على اليسار) واشترِ بالجملة. تتوزع المنتجات على الرفوف تلقائياً.</small></div></div>
@@ -1711,7 +1760,7 @@ function setupInput(){
   addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName||''))return;const k=e.key.length===1?e.key.toLowerCase():e.key;INPUT.keys[k]=true;
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
     if(k==='e'||k==='Enter'||k===' '){if(!UI.sheetOpen)doAction();e.preventDefault()}
-    if(k==='Escape'){if(UI.sheetOpen&&!UI.noClose)closeSheet()}});
+    if(k==='Escape'){if(UI.sheetOpen&&!UI.noClose)closeSheet();else if(ST.phase!=='boot'&&ST.phase!=='summary')openMenu()}});
   addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;INPUT.keys[k]=false});
   addEventListener('blur',()=>{INPUT.keys={};reset()});
   document.addEventListener('contextmenu',e=>e.preventDefault())}
