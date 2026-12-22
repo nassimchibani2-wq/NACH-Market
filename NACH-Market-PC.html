@@ -1480,16 +1480,34 @@ function openShelf(s){
   if(G.slots[s]<0)return openPicker(s);
   const pid=G.slots[s];const{bd}=openSheet({title:'رف '+(s+1),html:'<div id="shb"></div>'});
   const draw=()=>{
-    const p=GP[pid],pr=gprice(pid),m=(pr-p.cost)/pr*100,ratio=pr/p.price,cap=shelfCap();
+    const p=GP[pid],pr=gprice(pid),m=(pr-p.cost)/pr*100,ratio=pr/p.price,cap=shelfCap(pid),row=Math.floor(s/6),cfg=shelfRow(row),owned=G.shelfStyles||['metal'];
     $('#shb').innerHTML=`<div class="rw nw" style="margin-bottom:10px">${thumb(pid)}<div class="g1"><b>${esc(p.name)}</b><div class="hint">${esc(p.cat)}</div></div></div>
     <div class="paper" style="margin-bottom:14px"><div class="tot"><span>على الرف</span><b class="num">${G.shelf[pid]||0} / ${cap}</b></div><div class="tot"><span>في المخزن</span><b class="num">${G.stock[pid]||0}</b></div><div class="tot"><span>سعر الجملة اليوم</span><b class="num">${gm(gwh(pid))}</b></div></div>
     <div class="rw" style="justify-content:space-between;margin-bottom:6px"><b>سعر البيع</b><span class="pill ${m<5?'bad':'good'}">هامش ${Math.round(m)}%</span></div>
     <div class="rw nw" style="margin-bottom:6px"><button class="btn soft icon" data-d="-.05">−5%</button><b class="num g1" style="text-align:center;font-size:20px">${gm(pr)}</b><button class="btn soft icon" data-d=".05">+5%</button></div>
     <div class="hint" style="margin-bottom:12px">${ratio>1.35?'السعر مرتفع: أغلب الزبائن سيتركون هذا الغرض.':ratio>1.1?'سعر أعلى من السوق: بعض الزبائن يتجنبونه.':ratio<.95?'سعر منخفض: يشتريه الجميع لكن ربحك أقل.':'يقبله كل الزبائن. جرّب رفعه 5 إلى 10% لزيادة الربح.'} <button class="btn ghost xs" data-d="0">سعر السوق ${gm(p.price)}</button></div>
+    <div class="paper" style="margin:12px 0"><b>تخصيص صف الرفوف ${row+1}</b><div class="hint">التغييرات تطبق على الصف كله (6 رفوف).</div>
+    <div class="hint" style="margin:8px 0 4px">التصميم</div>
+    <div class="rw nw">
+      ${[['metal','معدني',0],['wood','خشبي',6000],['industrial','صناعي',9000],['premium','فاخر',15000]].map(([k,t,c])=>owned.includes(k)?`<button class="btn ${cfg.style===k?'gold':'soft'} xs" data-style="${k}">${t}${cfg.style===k?' ✓':''}</button>`:`<button class="btn soft xs" data-buy-style="${k}">${t} ${gm(c)}</button>`).join('')}
+    </div>
+    <div class="hint" style="margin:8px 0 4px">اللون</div>
+    <div class="rw nw">${[['silver','فضي'],['black','أسود'],['blue','أزرق'],['white','أبيض']].map(([k,t])=>`<button class="btn ${cfg.color===k?'gold':'soft'} xs" data-color="${k}">${t}</button>`).join('')}</div>
+    <div class="rw" style="justify-content:space-between;margin-top:10px"><b>طبقات العرض: ${cfg.levels}</b><span class="hint">السعة: ${cap}</span></div>
+    <div class="rw"><button class="btn soft" data-level="-1">− طبقة</button><button class="btn soft" data-level="1">+ طبقة</button></div>
+    <div class="rw" style="justify-content:space-between;margin-top:8px"><b>تحريك الصف</b><span class="hint">للأمام / للخلف</span></div>
+    <div class="rw"><button class="btn soft" data-move="-1">للخلف</button><button class="btn soft" data-move="1">للأمام</button><button class="btn ghost xs" data-reset-move="1">إعادة المكان</button></div></div>
     <div class="rw"><button class="btn gold" data-a="fill" style="flex:1">املأ الرف</button><button class="btn soft" data-a="all" style="flex:1">املأ كل الرفوف</button></div>
     <div class="rw" style="margin-top:8px"><button class="btn ghost sm" data-a="swap" style="flex:1">غيّر المنتج</button><button class="btn ghost sm" data-a="clear" style="flex:1">أفرغ الرف</button></div>`};
   draw();
-  bd.onclick=e=>{const d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
+  bd.onclick=e=>{
+    const cfg=shelfRow(row),styleBtn=e.target.closest('[data-style]'),buyBtn=e.target.closest('[data-buy-style]'),colorBtn=e.target.closest('[data-color]'),levelBtn=e.target.closest('[data-level]'),moveBtn=e.target.closest('[data-move]'),resetMove=e.target.closest('[data-reset-move]');
+    if(styleBtn){cfg.style=styleBtn.dataset.style;G.shelfRows[row]=cfg;markDirty();draw();return}
+    if(buyBtn){const prices={wood:6000,industrial:9000,premium:15000},k=buyBtn.dataset.buyStyle,cost=prices[k];if(!cost||G.cash<cost){toast('النقد غير كافٍ لشراء هذا التصميم',true);return}G.cash-=cost;G.shelfStyles=G.shelfStyles||['metal'];if(!G.shelfStyles.includes(k))G.shelfStyles.push(k);cfg.style=k;G.shelfRows[row]=cfg;gsave();markDirty();draw();toast('تم شراء تصميم الرفوف','good');return}
+    if(colorBtn){cfg.color=colorBtn.dataset.color;G.shelfRows[row]=cfg;markDirty();draw();return}
+    if(levelBtn){const next=clamp((cfg.levels||3)+Number(levelBtn.dataset.level),2,4);if(next===(cfg.levels||3))return;cfg.levels=next;G.shelfRows[row]=cfg;markDirty();draw();toast('تم تعديل طبقات الرفوف');return}
+    if(moveBtn||resetMove){cfg.dz=resetMove?0:clamp((cfg.dz||0)+Number(moveBtn.dataset.move)*.2,-.4,.4);G.shelfRows[row]=cfg;rebuildShelfNavigation();markDirty();draw();toast('تم تحريك صف الرفوف');return}
+    const d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
     if(d){const v=+d.dataset.d;G.prices[pid]=v===0?GP[pid].price:Math.max(1,Math.round(gprice(pid)*(1+v)));SFX.play('key');draw();return}
     if(!a)return;
     if(a.dataset.a==='fill'){const m=fillShelf(pid);if(m){SFX.play('pop');vib(15);toast(`أضفت ${m} إلى الرف`)}else toast((G.stock[pid]||0)<=0?'لا بضاعة في المخزن. اطلب من المورد':'الرف ممتلئ',true);draw()}
