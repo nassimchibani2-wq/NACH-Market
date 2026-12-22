@@ -21,6 +21,10 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Install Chromium for browser tests
+        run: npx playwright install chromium
+      - name: Test game interactions in headless Chromium
+        run: npm run test:smoke
       - name: Build and publish Windows installer and update metadata
         run: npm run release
         env:
