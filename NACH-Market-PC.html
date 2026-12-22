@@ -1470,9 +1470,9 @@ function openStore(){
 /* ---------- الرف ---------- */
 function openShelf(s){
   if(G.slots[s]<0)return openPicker(s);
-  const pid=G.slots[s];const{bd}=openSheet({title:'رف '+(s+1),html:'<div id="shb"></div>'});
+  const pid=G.slots[s],row=Math.floor(s/6);const{bd}=openSheet({title:'رف '+(s+1),html:'<div id="shb"></div>'});
   const draw=()=>{
-    const p=GP[pid],pr=gprice(pid),m=(pr-p.cost)/pr*100,ratio=pr/p.price,cap=shelfCap(pid),row=Math.floor(s/6),cfg=shelfRow(row),owned=G.shelfStyles||['metal'];
+    const p=GP[pid],pr=gprice(pid),m=(pr-p.cost)/pr*100,ratio=pr/p.price,cap=shelfCap(pid),cfg=shelfRow(row),owned=G.shelfStyles||['metal'];
     $('#shb').innerHTML=`<div class="rw nw" style="margin-bottom:10px">${thumb(pid)}<div class="g1"><b>${esc(p.name)}</b><div class="hint">${esc(p.cat)}</div></div></div>
     <div class="paper" style="margin-bottom:14px"><div class="tot"><span>على الرف</span><b class="num">${G.shelf[pid]||0} / ${cap}</b></div><div class="tot"><span>في المخزن</span><b class="num">${G.stock[pid]||0}</b></div><div class="tot"><span>سعر الجملة اليوم</span><b class="num">${gm(gwh(pid))}</b></div></div>
     <div class="rw" style="justify-content:space-between;margin-bottom:6px"><b>سعر البيع</b><span class="pill ${m<5?'bad':'good'}">هامش ${Math.round(m)}%</span></div>
