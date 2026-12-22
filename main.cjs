@@ -12,7 +12,7 @@ function createWindow() {
     backgroundColor: '#0a1226', autoHideMenuBar: true, title: 'NACH Market',
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
   });
-  mainWindow.loadFile(path.join(__dirname, 'NACH-Market-PC.html'));
+  mainWindow.loadFile(path.join(__dirname, 'NACH-Market-2.html'));
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) shell.openExternal(url);
     return { action: 'deny' };
