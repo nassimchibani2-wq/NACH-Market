@@ -8,11 +8,13 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never",
-    "pack": "electron-builder --dir"
+    "pack": "electron-builder --dir",
+    "release": "electron-builder --win nsis --x64 --publish always"
   },
   "devDependencies": {
     "electron": "^34.0.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "electron-updater": "^6.6.2"
   },
   "build": {
     "appId": "com.nachstudios.nachmarket",
@@ -39,6 +41,13 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
-    "asar": true
+    "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "nassimchibani2-wq",
+        "repo": "NACH-Market"
+      }
+    ]
   }
 }
