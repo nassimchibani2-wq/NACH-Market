@@ -1843,15 +1843,17 @@ function boot(){
   $('#cloudSync').onclick=async()=>{try{if(G)await cloudSave();else await cloudPull()}catch(e){cloudStatus('فشلت المزامنة: '+e.message)}};
   $('#cloudLogout').onclick=async()=>{if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;cloudUI()};
   cloudInit().catch(e=>cloudStatus('خطأ في خدمة الحسابات: '+e.message));
+  // Bind the main-menu actions before graphics/input initialization.
+  // A renderer or input setup error must not leave every menu button inert.
+  const has=ls.get(SAVEKEY)&&true;
+  $('#bContinue').hidden=!has;
+  $('#bContinue').onclick=()=>{try{SFX.init();if(gload())startSession(false);else newGame()}catch(e){console.error('Continue failed:',e);alert('تعذر متابعة اللعبة: '+(e.message||e))}};
+  $('#bStart').onclick=()=>{try{SFX.init();newGame()}catch(e){console.error('New game failed:',e);alert('تعذر بدء لعبة جديدة: '+(e.message||e))}};
   const cv=$('#gl');
   LBL.host=$('#labels');
   if(!initR(cv)){$('#boot').innerHTML='<div id="nogl"><h2>المتصفح لا يدعم WebGL</h2><p>جرّب متصفحاً أحدث أو فعّل تسريع العتاد.</p></div>';return}
   batchMain=R.batch(buildMain());
   setupInput();
-  const has=ls.get(SAVEKEY)&&true;
-  $('#bContinue').hidden=!has;
-  $('#bContinue').onclick=()=>{SFX.init();if(gload())startSession(false);else{newGame()}};
-  $('#bStart').onclick=()=>{SFX.init();newGame()};
   if(has){/* معاينة المحل المحفوظ خلف الشاشة الرئيسية */if(gload()){markDirty()}}
   ST.phase='boot';lastT=performance.now();requestAnimationFrame(frame);
   setInterval(()=>{if(G&&ST.phase==='prep')gsave()},15000)}
