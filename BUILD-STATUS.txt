@@ -1,0 +1,5 @@
+NACH MARKET BUILD STATUS
+
+The Windows desktop launcher and Electron build configuration have been committed.
+The original game HTML source files still need to be committed before a complete EXE build can succeed.
+No EXE is claimed until GitHub Actions succeeds.
