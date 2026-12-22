@@ -5,14 +5,40 @@
   "main": "main.cjs",
   "author": "NACH Studios",
   "license": "UNLICENSED",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64", "pack": "electron-builder --dir" },
-  "devDependencies": { "electron": "^34.0.0", "electron-builder": "^25.1.8" },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
   "build": {
     "appId": "com.nachstudios.nachmarket",
     "productName": "NACH Market",
-    "files": ["main.cjs", "NACH-Market-PC.html", "package.json"],
-    "win": { "target": [{"target":"nsis","arch":["x64"]}], "artifactName": "NACH-Market-Setup-${version}-${arch}.${ext}" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true },
+    "files": [
+      "main.cjs",
+      "NACH-Market-PC.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "NACH-Market-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
     "asar": true
   }
 }
