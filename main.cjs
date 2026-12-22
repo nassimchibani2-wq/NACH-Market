@@ -3,6 +3,8 @@ const path = require('path');
 const { autoUpdater } = require('electron-updater');
 
 let mainWindow;
+let updatePromptOpen = false;
+let updateDownloadStarted = false;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -20,23 +22,46 @@ function createWindow() {
 function setupAutoUpdates() {
   if (!app.isPackaged) return;
 
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
+  // Ask the player before downloading. Installation happens only after confirmation.
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.allowPrerelease = false;
 
   autoUpdater.on('checking-for-update', () => {
     console.log('Checking for NACH Market updates...');
   });
 
-  autoUpdater.on('update-available', (info) => {
-    console.log('NACH Market update available:', info.version);
+  autoUpdater.on('update-available', async (info) => {
+    if (updatePromptOpen || updateDownloadStarted) return;
+    updatePromptOpen = true;
+    try {
+      const choice = await dialog.showMessageBox(mainWindow, {
+        type: 'info',
+        buttons: ['تنزيل التحديث الآن', 'لاحقاً'],
+        defaultId: 0,
+        cancelId: 1,
+        title: 'يتوفر تحديث جديد لـ NACH Market',
+        message: 'هناك إصدار جديد من اللعبة!',
+        detail: `الإصدار الحالي: ${app.getVersion()}\nالإصدار الجديد: ${info.version}\nهل تريد تنزيله الآن؟`
+      });
+      if (choice.response === 0) {
+        updateDownloadStarted = true;
+        autoUpdater.downloadUpdate().catch((error) => {
+          updateDownloadStarted = false;
+          dialog.showMessageBox(mainWindow, {
+            type: 'error', buttons: ['حسناً'], title: 'تعذر تنزيل التحديث',
+            message: 'لم نتمكن من تنزيل التحديث. تحقق من اتصال الإنترنت وحاول لاحقاً.',
+            detail: String(error)
+          });
+        });
+      }
+    } finally {
+      updatePromptOpen = false;
+    }
   });
 
-  autoUpdater.on('update-not-available', () => {
-    console.log('NACH Market is up to date.');
-  });
-
-  autoUpdater.on('error', (error) => {
-    console.error('NACH Market updater error:', error);
+  autoUpdater.on('download-progress', (progress) => {
+    console.log(`NACH Market update download: ${Math.round(progress.percent)}%`);
   });
 
   autoUpdater.on('update-downloaded', async (info) => {
@@ -46,17 +71,27 @@ function setupAutoUpdates() {
       defaultId: 0,
       cancelId: 1,
       title: 'تحديث NACH Market جاهز',
-      message: 'تم تنزيل تحديث جديد للعبة.',
-      detail: `الإصدار الجديد: ${info.version}\nيمكنك تثبيته الآن أو إغلاق اللعبة لاحقاً ليتم تثبيته تلقائياً.`
+      message: 'اكتمل تنزيل التحديث.',
+      detail: `الإصدار ${info.version} جاهز للتثبيت. احفظ تقدمك ثم أعد التشغيل لتثبيته.`
     });
     if (choice.response === 0) autoUpdater.quitAndInstall();
   });
 
+  autoUpdater.on('update-not-available', () => {
+    console.log('NACH Market is up to date.');
+  });
+
+  autoUpdater.on('error', (error) => {
+    updateDownloadStarted = false;
+    console.error('NACH Market updater error:', error);
+  });
+
+  // Give the game window time to open before checking GitHub Releases.
   setTimeout(() => {
     autoUpdater.checkForUpdates().catch((error) => {
       console.error('Unable to check for updates:', error);
     });
-  }, 8000);
+  }, 5000);
 }
 
 app.whenReady().then(() => {
