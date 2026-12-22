@@ -1849,16 +1849,11 @@ async function cloudAuth(mode){
 
 function boot(){
   let savedOrient='auto';try{savedOrient=localStorage.getItem(ORIENT_KEY)||'auto'}catch{}applyOrientation(savedOrient,false);
-  $('#cloudSignup').onclick=()=>cloudAuth('signup');$('#cloudLogin').onclick=()=>cloudAuth('login');
-  $('#cloudSync').onclick=async()=>{try{if(G)await cloudSave();else await cloudPull()}catch(e){cloudStatus('فشلت المزامنة: '+e.message)}};
-  $('#cloudLogout').onclick=async()=>{if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;cloudUI()};
   cloudInit().catch(e=>cloudStatus('خطأ في خدمة الحسابات: '+e.message));
   // Bind the main-menu actions before graphics/input initialization.
   // A renderer or input setup error must not leave every menu button inert.
   const has=ls.get(SAVEKEY)&&true;
   $('#bContinue').hidden=!has;
-  $('#bContinue').onclick=()=>{try{SFX.init();if(gload())startSession(false);else newGame()}catch(e){console.error('Continue failed:',e);alert('تعذر متابعة اللعبة: '+(e.message||e))}};
-  $('#bStart').onclick=()=>{try{SFX.init();newGame()}catch(e){console.error('New game failed:',e);alert('تعذر بدء لعبة جديدة: '+(e.message||e))}};
   const cv=$('#gl');
   LBL.host=$('#labels');
   if(!initR(cv)){$('#boot').innerHTML='<div id="nogl"><h2>المتصفح لا يدعم WebGL</h2><p>جرّب متصفحاً أحدث أو فعّل تسريع العتاد.</p></div>';return}
@@ -1867,6 +1862,48 @@ function boot(){
   if(has){/* معاينة المحل المحفوظ خلف الشاشة الرئيسية */if(gload()){markDirty()}}
   ST.phase='boot';lastT=performance.now();requestAnimationFrame(frame);
   setInterval(()=>{if(G&&ST.phase==='prep')gsave()},15000)}
+
+/* Centralized, capture-phase menu actions: independent from renderer/input setup. */
+document.addEventListener('click', async function(e){
+  const button=e.target&&e.target.closest&&e.target.closest('#bContinue,#bStart,#cloudSignup,#cloudLogin,#cloudSync,#cloudLogout');
+  if(!button)return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if(button.disabled)return;
+  button.disabled=true;
+  try{
+    switch(button.id){
+      case 'bContinue':
+        SFX.init();
+        if(gload())startSession(false);else newGame();
+        break;
+      case 'bStart':
+        SFX.init();newGame();
+        break;
+      case 'cloudSignup':
+        await cloudAuth('signup');
+        break;
+      case 'cloudLogin':
+        await cloudAuth('login');
+        break;
+      case 'cloudSync':
+        if(G)await cloudSave();else await cloudPull();
+        break;
+      case 'cloudLogout':
+        if(cloudClient)await cloudClient.auth.signOut();
+        cloudUser=null;cloudUI();
+        break;
+    }
+  }catch(error){
+    console.error('Menu action failed:',button.id,error);
+    if(button.id==='bContinue')alert('تعذر متابعة اللعبة: '+(error.message||error));
+    else if(button.id==='bStart')alert('تعذر بدء لعبة جديدة: '+(error.message||error));
+    else cloudStatus('تعذر تنفيذ العملية: '+(error.message||error));
+  }finally{
+    button.disabled=false;
+  }
+},true);
+
 boot();
 </script>
 
