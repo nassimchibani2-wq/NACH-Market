@@ -45,7 +45,8 @@
       {
         "provider": "github",
         "owner": "nassimchibani2-wq",
-        "repo": "NACH-Market"
+        "repo": "NACH-Market",
+        "releaseType": "release"
       }
     ]
   },
