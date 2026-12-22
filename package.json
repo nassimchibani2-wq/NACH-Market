@@ -1,7 +1,7 @@
 {
   "name": "nach-market",
-  "version": "1.0.6",
-  "description": "NACH Market Windows desktop edition",
+  "version": "2.0.0",
+  "description": "NACH Market 2.0 desktop store management simulator",
   "main": "main.cjs",
   "author": "NACH Studios",
   "license": "UNLICENSED",
@@ -19,10 +19,10 @@
   },
   "build": {
     "appId": "com.nachstudios.nachmarket",
-    "productName": "NACH Market",
+    "productName": "NACH Market 2.0",
     "files": [
       "main.cjs",
-      "NACH-Market-PC.html",
+      "NACH-Market-2.html",
       "package.json"
     ],
     "win": {
