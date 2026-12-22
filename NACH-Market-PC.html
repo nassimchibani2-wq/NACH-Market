@@ -1,0 +1,1851 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style id="nach-desktop-mode">
+/* NACH Market - Desktop edition */
+@media (min-width: 900px) and (pointer:fine) {
+  html,body { min-width: 900px; min-height: 600px; }
+  #joy { display:none !important; }
+  #camPad { left:0; right:0; width:100%; height:100%; bottom:0; cursor:grab; }
+  #camPad:active { cursor:grabbing; }
+  #topwrap { top:16px; left:20px; right:20px; gap:10px; }
+  #top { margin-left:58px; gap:10px; grid-template-columns:repeat(3,minmax(125px,180px)); }
+  .chip { padding:8px 12px; border-radius:14px; }
+  .chip small { font-size:12px; }
+  .chip b { font-size:16px; }
+  #menuBtn { width:48px; height:48px; }
+  #row2 { gap:10px; }
+  #banner { max-width:520px; padding:9px 14px; font-size:14px; }
+  .tb { width:44px; height:44px; }
+  #act { right:28px; bottom:28px; min-width:150px; padding:14px 20px; }
+  #act b { font-size:18px; }
+  #toasts { bottom:32px; }
+  .sh { width:min(760px, calc(100vw - 80px)); max-height:84%; }
+}
+@media (min-width: 900px) and (pointer:fine) and (max-height:650px) {
+  #topwrap { top:8px; }
+  .chip { padding:4px 9px; }
+  #act { bottom:14px; }
+}
+@media (max-width:899px) {
+  /* The desktop build remains usable on smaller windows, retaining touch controls. */
+}
+</style>
+
+
+<style id="nach-desktop-hints">
+@media (min-width:900px) and (pointer:fine) {
+  #boot .how { max-width:760px; }
+  #boot .how::after {
+    content:"تحكم الحاسوب: W A S D أو الأسهم للحركة  •  اسحب بالفأرة لتدوير الكاميرا  •  E أو Enter للتفاعل  •  عجلة الفأرة للتقريب  •  Esc لإغلاق القوائم";
+    display:block; margin-top:14px; padding:12px 16px; border:1px solid rgba(255,255,255,.18);
+    border-radius:12px; background:rgba(255,255,255,.07); color:#dce7ff; line-height:1.8;
+  }
+}
+</style>
+
+</head><body>
+<title>NACH Market 3D - PC Edition</title>
+<meta name="claude:search" content="NACH Market 3D PC Edition is the desktop version of the Arabic 3D supermarket management game. Walk around your own Algerian shop with a touch joystick, stock shelves, set prices in dinars, serve customers at the register with a calculator, hire staff, chase thieves and upgrade the store. Similar to a tycoon or shop simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600&display=swap">
+<style>
+/* Layout concept: a full-bleed 3D store with glass HUD. Floating joystick left, one contextual action button right, bottom sheets for every menu. */
+:root{
+  color-scheme:dark;
+  --bg:#0a1226;--panel:rgba(12,22,46,.82);--panel2:#17284f;--solid:#101b38;--line:rgba(255,255,255,.13);
+  --fg:#f3f6ff;--muted:#9fb0d4;--brand:#3d7bff;--brand-d:#2554c7;--gold:#ffb830;--gold-d:#e08a00;
+  --good:#34d399;--bad:#ff6e63;--warn:#ffc24d;--paper:#fffdf4;--ink:#1b2234;
+  --font:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;
+  --font-d:'Readex Pro','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;
+  overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{position:relative}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--font-d);margin:0;font-weight:600;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.muted{color:var(--muted)}
+#app{position:absolute;inset:0;overflow:hidden}
+/* أوضاع اتجاه الشاشة */
+body.nach-flip180 #app{transform:rotate(180deg)}
+body.nach-landscape-cw #app{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
+body.nach-landscape-ccw #app{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:top left;transform:rotate(-90deg) translateX(-100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;background:#bcd9f5}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+body:has(#app) #app::after{content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 3px #111;pointer-events:none;z-index:8}
+@media (pointer:coarse){body:has(#app) #app::after{display:none}}
+.fl{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.55);pointer-events:none}
+.fl.pop{font-family:var(--font-d);font-size:15px;color:#fff}
+.fl.good{color:#7cf2bd}.fl.bad{color:#ff9a90}.fl.gold{color:#ffd36e}
+.fl.zone{font-size:12px;background:rgba(10,18,40,.72);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:#fff;text-shadow:none}
+.fl.zone.hot{background:var(--gold);color:#2a1a00;border-color:transparent}
+.fl.sign{font-family:var(--font-d);font-size:15px;color:#fff;background:var(--brand);border-radius:8px;padding:2px 12px;text-shadow:none;letter-spacing:.02em}
+.fl.pat{width:34px;height:5px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden;text-shadow:none}
+.fl.pat i{display:block;height:100%;background:var(--good)}
+.fl.bub{font-size:12px;background:#fff;color:#1b2234;border-radius:10px;padding:1px 8px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.fl.bub.bad{background:#ffe3e0;color:#a3261b}.fl.bub.good{background:#d8f8ea;color:#0b6b46}
+.fl.bub.thief{background:#ff3b30;color:#fff;font-weight:600}
+
+/* ---- HUD ---- */
+#hud{position:absolute;inset:0;pointer-events:none}
+#topwrap{position:absolute;top:8px;left:var(--gl);right:var(--gr);display:flex;flex-direction:column;gap:6px}
+#top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-left:50px}
+.chip{background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:4px 9px 5px;min-width:0}
+.chip small{display:block;font-size:11px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:3px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--brand);transition:width .25s}
+.meter.warn i{background:var(--warn)}.meter.bad i{background:var(--bad)}.meter.good i{background:var(--good)}
+#menuBtn{position:absolute;left:0;top:0;pointer-events:auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#row2{display:flex;gap:6px;align-items:flex-start}
+#banner{flex:1;min-width:0;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.4}
+#banner b{color:var(--gold)}
+#banner .ev{display:block;color:var(--warn);font-size:12px}
+#tools{display:flex;gap:6px;pointer-events:auto}
+.tb{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:600;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tb svg,#menuBtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb.on{background:var(--brand);border-color:transparent}
+#joy,#camPad{position:absolute;bottom:0;height:62%;pointer-events:auto;touch-action:none}
+#joy{left:0;width:46%}
+#camPad{right:0;width:54%}
+#joyBase{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);opacity:.55;transition:opacity .15s;pointer-events:none}
+#joyBase.on{opacity:1;background:rgba(255,255,255,.14)}
+#joyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#act{position:absolute;right:var(--gr);bottom:26px;min-width:104px;max-width:170px;padding:12px 16px;border-radius:26px;border:0;pointer-events:auto;
+  background:linear-gradient(180deg,#ffc74d,var(--gold-d));color:#2a1a00;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);touch-action:none}
+#act b{display:block;font-family:var(--font-d);font-size:17px;line-height:1.2}
+#act small{display:block;font-size:12px;opacity:.8;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#act:active{transform:scale(.96)}
+#act[hidden]{display:none}
+#act.go{background:linear-gradient(180deg,#5ee6b0,#12a974);color:#032a1c}
+#toasts{position:absolute;left:var(--gl);right:var(--gr);bottom:140px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:25}
+.toast{background:rgba(8,14,32,.92);border:1px solid var(--line);border-radius:12px;padding:7px 14px;font-size:13px;max-width:92%;text-align:center;animation:tin .2s ease-out}
+.toast.err{background:#5a1712;border-color:#ff6e63}
+.toast.good{background:#0c3b2c;border-color:#34d399}
+@keyframes tin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---- sheets ---- */
+#sheet{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(4,8,20,.5);z-index:30;touch-action:none}
+#sheet.on{display:flex}
+.sh{width:min(100%,660px);max-height:88%;background:var(--solid);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column;
+  padding-left:var(--gl);padding-right:var(--gr);padding-bottom:env(safe-area-inset-bottom,0px);animation:sin .22s ease-out}
+.sh.compact{max-height:74%}
+.sh.tall{max-height:93%}
+@keyframes sin{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sh header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 8px}
+.sh header h2{font-size:18px}
+.sh .bd{overflow:auto;padding:4px 0 16px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text}
+.sh footer{display:flex;gap:8px;padding:10px 0 14px;border-top:1px solid var(--line)}
+@media (min-width:760px){#sheet{align-items:center}.sh{border-radius:20px;border-bottom:1px solid var(--line);max-height:86%}}
+.btn{min-height:42px;padding:8px 16px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:600;line-height:1.2}
+.btn:hover{background:#5590ff}.btn:active{transform:scale(.97)}
+.btn.soft{background:rgba(255,255,255,.1)}.btn.soft:hover{background:rgba(255,255,255,.16)}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#2a1a00}
+.btn.bad{background:#a82a20}
+.btn.sm{min-height:36px;padding:5px 11px;font-size:13px}
+.btn.xs{min-height:32px;padding:3px 9px;font-size:12px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.icon{min-width:42px;padding:8px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.rw{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rw.nw{flex-wrap:nowrap}
+.g1{flex:1;min-width:0}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li.lk{opacity:.45}
+.li .t{flex:1;min-width:0}
+.li .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .t small{display:block;color:var(--muted);font-size:12px}
+.li .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.th{width:44px;height:44px;flex:none;border-radius:10px;background:#f1f4fb;display:grid;place-items:center;padding:3px}
+.th svg{width:100%;height:100%}
+.th.sm{width:34px;height:34px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;touch-action:pan-x;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13px;white-space:nowrap}
+.tab.on{background:var(--brand);border-color:transparent;font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.1)}
+.pill.good{background:#0c3b2c;color:#7cf2bd}.pill.warn{background:#4a3410;color:#ffd36e}.pill.bad{background:#5a1712;color:#ff9a90}.pill.brand{background:#1b3470;color:#a9c4ff}
+.in{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);padding:8px 12px;color:var(--fg);font:inherit;-webkit-user-select:text;user-select:text}
+.tot{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tot:last-child{border-bottom:0}
+.tot.big{font-size:17px;font-weight:600}
+.empty{padding:26px 10px;text-align:center;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* ---- cashier ---- */
+.paper{background:var(--paper);color:var(--ink);border-radius:10px;padding:10px 12px;position:relative}
+.paper::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:radial-gradient(circle at 6px 0,var(--paper) 5px,transparent 6px) 0 0/12px 6px repeat-x}
+.paper .pl{display:flex;align-items:center;gap:8px;padding:3px 0}
+.paper .pl .num{margin-inline-start:auto;font-family:var(--mono)}
+.cwrap{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){.cwrap{grid-template-columns:1fr 1fr}}
+.fld{display:flex;gap:8px}
+.fv{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:5px 10px;background:rgba(255,255,255,.06);text-align:start;cursor:pointer}
+.fv small{display:block;color:var(--muted);font-size:11px}
+.fv b{display:block;font-family:var(--mono);font-size:19px;direction:ltr;text-align:end;min-height:26px}
+.fv.on{border-color:var(--gold)}
+.calc{direction:ltr;background:#0b1430;border-radius:14px;padding:8px;border:1px solid var(--line)}
+.calc .cx{min-height:16px;font-size:12px;color:var(--muted);text-align:right;font-family:var(--mono)}
+.calc .cd{font-size:26px;text-align:right;font-family:var(--mono);padding:0 4px 6px;overflow:hidden;text-overflow:ellipsis}
+.ck{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ck button{min-height:44px;border-radius:10px;border:0;background:#1f3263;font-size:20px;font-family:var(--mono)}
+.ck button:active{background:#2e4a8f}
+.ck .op{background:#3a2c6e}.ck .cl2{grid-column:span 2;background:#5a2a2a}.ck .eq{grid-column:span 2;background:var(--brand-d)}
+
+/* ---- boot ---- */
+#boot{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  padding:24px var(--gr) 28px var(--gl);background:linear-gradient(180deg,rgba(6,12,30,.15) 0%,rgba(6,12,30,.55) 45%,rgba(6,12,30,.92) 100%);touch-action:none}
+#boot[hidden]{display:none}
+#boot .logo{font-family:var(--font-d);font-size:clamp(34px,9vw,60px);line-height:1.05;text-align:center;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+#boot .logo em{font-style:normal;color:var(--gold)}
+#boot p{max-width:440px;text-align:center;color:#dbe5ff;margin:10px 0 16px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#boot .bx{display:flex;flex-direction:column;gap:10px;width:min(100%,360px)}
+#boot .btn{min-height:52px;font-size:17px;border-radius:16px}
+#boot .how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,440px);margin-bottom:16px}
+#boot .how div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;font-size:12px;text-align:center;line-height:1.4}
+#boot .how b{display:block;color:var(--gold);font-size:13px}
+#nogl{padding:30px;text-align:center}
+@media (max-height:480px){
+  #banner .ev{display:none}#banner{padding:4px 10px}
+  .ck button{min-height:34px;font-size:16px}.calc .cd{font-size:20px;padding-bottom:2px}.paper .pl{padding:1px 0}
+  #top{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .chip{padding:2px 7px 3px}.chip small{font-size:10px}.chip b{font-size:12px}
+  #act{bottom:14px;padding:8px 14px}
+  #toasts{bottom:96px}
+  #boot .how{display:none}
+}
+@media (min-width:700px){#top{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.sh,.toast{animation:none}}
+</style>
+
+<div id="app">
+  <canvas id="gl" aria-label="محل NACH Market ثلاثي الأبعاد"></canvas>
+  <div id="labels"></div>
+  <div id="hud">
+    <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
+    <div id="camPad"></div>
+    <div id="topwrap">
+      <div style="position:relative">
+        <button id="menuBtn" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div id="top"></div>
+      </div>
+      <div id="row2">
+        <div id="banner"></div>
+        <div id="tools">
+          <button class="tb" id="bSpeed" aria-label="سرعة اللعب">×1</button>
+          <button class="tb" id="bSnd" aria-label="الصوت"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+          <button class="tb" id="bZoom" aria-label="تقريب الكاميرا"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5M11 8.5v5"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <button id="act" hidden><b></b><small></small></button>
+  </div>
+  <div id="toasts"></div>
+  <div id="sheet"></div>
+  <div id="boot">
+    <h1 class="logo">NACH <em>Market</em> 3D</h1>
+    <p>أدر سوبرماركتك بنفسك: اشترِ البضاعة، رتّب الرفوف، وخدم الزبائن عند الكاشير بالآلة الحاسبة.</p>
+    <div class="how">
+      <div><b>تحرّك</b>اسحب بإصبعك على يسار الشاشة</div>
+      <div><b>الكاميرا</b>اسحب على يمين الشاشة</div>
+      <div><b>تفاعل</b>اضغط الزر الذهبي عند أي نقطة</div>
+    </div>
+    <div class="bx"><button class="btn gold" id="bContinue" hidden>تابع لعبتك</button><button class="btn" id="bStart">لعبة جديدة</button></div>
+    <div id="cloudAccount" style="margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(10,18,38,.72);text-align:center"><b>☁️ حساب NACH السحابي</b><div id="cloudStatus" style="font-size:12px;color:#aebfe2;margin:5px 0 9px">غير مسجل الدخول — تقدمك محفوظ على هذا الجهاز</div><div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap"><button class="btn sm" id="cloudSignup">إنشاء حساب</button><button class="btn sm" id="cloudLogin">تسجيل الدخول</button><button class="btn sm" id="cloudSync" hidden>مزامنة الآن</button><button class="btn sm" id="cloudLogout" hidden>خروج</button></div></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const CATALOG_RAW={
+'حبوب ومواد أساسية':`سميد ممتاز 1 كغ|120|kg
+سميد خشن 1 كغ|115|kg
+دقيق أبيض 1 كغ|78|kg
+دقيق كامل 1 كغ|110|kg
+أرز 1 كغ|175|kg
+أرز بسمتي 1 كغ|380|kg
+عدس 1 كغ|210|kg
+حمص 1 كغ|235|kg
+فاصولياء بيضاء 1 كغ|260|kg
+فول جاف 1 كغ|190|kg
+شعير 1 كغ|90|kg
+ذرة 1 كغ|150|kg
+فريك 1 كغ|300|kg
+ملح ناعم 1 كغ|40|kg
+ملح خشن 1 كغ|35|kg
+سكر أبيض 1 كغ|130|kg
+سكر مطحون 1 كغ|150|kg
+سكر مكعبات 1 كغ|190|kg
+خميرة جافة 3 أكياس|60|pcs
+خميرة كيميائية|45|pcs
+فانيلا|30|pcs
+نشا الذرة 200 غ|85|pcs
+شعيرية 500 غ|70|pcs
+معكرونة سباغيتي 500 غ|70|pcs
+معكرونة لولبية 500 غ|70|pcs
+معكرونة ماكارونة 500 غ|70|pcs
+كسكس متوسط 1 كغ|140|kg
+كسكس رفيع 1 كغ|140|kg
+كسكس بالشعير 1 كغ|170|kg
+طحين الشوفان 500 غ|260|pcs
+رقائق الشوفان 500 غ|290|pcs
+كورن فليكس 375 غ|330|pcs
+حلقات الحبوب بالشوكولاتة 375 غ|360|pcs
+غرانولا 400 غ|450|pcs
+عجينة ورق البريك 10 أوراق|110|pcs
+عجينة جاهزة للبيتزا|140|pcs`,
+'زيوت وصلصات وتوابل':`زيت المائدة 1 لتر|210|pcs
+زيت المائدة 2 لتر|420|pcs
+زيت المائدة 5 لتر|850|pcs
+زيت زيتون 1 لتر|1200|pcs
+زيت زيتون 500 مل|650|pcs
+زيت عباد الشمس 1 لتر|260|pcs
+زيت نباتي للقلي 5 لتر|900|pcs
+سمن نباتي 500 غ|280|pcs
+زبدة نباتية 200 غ|190|pcs
+خل أبيض 1 لتر|90|pcs
+خل التفاح 500 مل|180|pcs
+مايونيز 250 غ|190|pcs
+كاتشب 340 غ|180|pcs
+خردل 200 غ|150|pcs
+هريسة 200 غ|90|pcs
+هريسة 800 غ|240|pcs
+معجون الطماطم 70 غ|45|pcs
+معجون الطماطم 200 غ|85|pcs
+معجون الطماطم 400 غ|110|pcs
+طماطم معلبة مقشرة 400 غ|140|pcs
+صلصة طماطم للمعكرونة 400 غ|190|pcs
+صلصة صويا 150 مل|190|pcs
+صلصة حارة|160|pcs
+فلفل أسود مطحون 50 غ|110|pcs
+فلفل أحمر حلو 100 غ|110|pcs
+فلفل أحمر حار 100 غ|110|pcs
+كمون 50 غ|90|pcs
+كزبرة مطحونة 50 غ|80|pcs
+قرفة مطحونة 50 غ|120|pcs
+زنجبيل مطحون 50 غ|130|pcs
+كركم 50 غ|100|pcs
+رأس الحانوت 50 غ|180|pcs
+بابريكا 100 غ|120|pcs
+زعتر مجفف 50 غ|90|pcs
+إكليل الجبل 30 غ|80|pcs
+ورق الغار 20 غ|60|pcs
+ثوم مجفف 50 غ|110|pcs
+مكعبات مرق الدجاج 12 قطعة|140|pcs
+مرق لحم جاهز|110|pcs
+توابل الدجاج|70|pcs
+توابل السمك|70|pcs
+توابل الكسكس|70|pcs
+زعفران حر|350|pcs
+عسل طبيعي 500 غ|1300|pcs`,
+'معلبات ومحفوظات':`تونة معلبة بالزيت 160 غ|240|pcs
+تونة معلبة بالماء 160 غ|240|pcs
+سردين معلب 125 غ|160|pcs
+سردين معلب بالطماطم 125 غ|165|pcs
+مكاريل معلب 155 غ|210|pcs
+زيتون أخضر 370 غ|290|pcs
+زيتون أسود 370 غ|310|pcs
+زيتون محشي 370 غ|340|pcs
+فول معلب 400 غ|150|pcs
+حمص معلب 400 غ|150|pcs
+ذرة معلبة 340 غ|190|pcs
+بازلاء معلبة 400 غ|160|pcs
+فاصولياء خضراء معلبة 400 غ|170|pcs
+فطر معلب 400 غ|210|pcs
+قشطة معلبة|130|pcs
+مشروم معلب|220|pcs
+مربى المشمش 450 غ|280|pcs
+مربى الفراولة 450 غ|290|pcs
+مربى البرتقال 450 غ|270|pcs
+مربى التين 450 غ|300|pcs
+شوكولاتة للدهن 400 غ|480|pcs
+شوكولاتة للدهن 750 غ|790|pcs
+زبدة الفول السوداني 340 غ|450|pcs
+عسل صناعي|180|pcs
+كمبوت مشمش 820 غ|290|pcs
+كمبوت أناناس 580 غ|290|pcs
+لحم معلب|330|pcs
+خضر مخللة 720 مل|230|pcs
+كبار مخلل 370 غ|210|pcs`,
+'ألبان وبيض':`حليب كامل الدسم 1 لتر|90|pcs
+حليب نصف دسم 1 لتر|90|pcs
+حليب قليل الدسم 1 لتر|90|pcs
+حليب مجفف 400 غ|520|pcs
+حليب مجفف 900 غ|1050|pcs
+حليب مجفف أطفال 400 غ|990|pcs
+حليب مكثف محلى 400 غ|180|pcs
+حليب مبخر 410 غ|170|pcs
+حليب مبستر 1 لتر|85|pcs
+لبن 1 لتر|110|pcs
+لبن 500 مل|65|pcs
+رايب 1 لتر|120|pcs
+زبادي سادة|35|pcs
+زبادي بالفواكه|45|pcs
+زبادي للشرب 200 مل|50|pcs
+زبادي يوناني 150 غ|90|pcs
+جبن مطبوخ 8 قطع|195|pcs
+جبن مطبوخ 16 قطعة|360|pcs
+جبن كريمي 200 غ|240|pcs
+جبن شيدر شرائح 200 غ|330|pcs
+جبن موزاريلا 200 غ|380|pcs
+جبن إيدام 1 كغ|1400|kg
+جبن أبيض بالزيت|260|pcs
+جبن رومي 1 كغ|1800|kg
+جبن مبشور 200 غ|300|pcs
+قشدة طازجة 200 مل|150|pcs
+قشدة للطبخ 200 مل|170|pcs
+زبدة 100 غ|180|pcs
+زبدة 200 غ|330|pcs
+زبدة 500 غ|780|pcs
+مارجرين 250 غ|170|pcs
+بيض (12 بيضة)|250|pcs
+بيض (30 بيضة)|610|pcs
+بيض (قطعة)|20|pcs`,
+'مشروبات':`ماء معدني 0.5 لتر|25|pcs
+ماء معدني 1 لتر|30|pcs
+ماء معدني 1.5 لتر|40|pcs
+ماء معدني 5 لتر|110|pcs
+ماء غازي 1 لتر|70|pcs
+مشروب غازي 33 سل|60|pcs
+مشروب غازي 1 لتر|120|pcs
+مشروب غازي 1.5 لتر|140|pcs
+مشروب غازي 2 لتر|180|pcs
+مشروب غازي بالليمون 1 لتر|120|pcs
+مشروب طاقة 250 مل|180|pcs
+عصير برتقال 1 لتر|150|pcs
+عصير تفاح 1 لتر|150|pcs
+عصير أناناس 1 لتر|160|pcs
+عصير مشكل فواكه 1 لتر|150|pcs
+عصير علبة صغيرة 20 سل|50|pcs
+عصير ليمون مركز 1 لتر|200|pcs
+شراب ورد 1 لتر|290|pcs
+شراب الليمون 1 لتر|250|pcs
+شراب الرمان 1 لتر|290|pcs
+قهوة مطحونة 250 غ|470|pcs
+قهوة مطحونة 500 غ|900|pcs
+قهوة فورية 100 غ|580|pcs
+قهوة كابتشينو أكياس|260|pcs
+شاي أسود 250 غ|210|pcs
+شاي أسود أكياس 25 كيس|120|pcs
+شاي أخضر 200 غ|210|pcs
+شاي بالنعناع 20 كيس|130|pcs
+مشروب الشوكولاتة بودرة 400 غ|450|pcs
+مشروب الشعير 500 غ|320|pcs
+أعشاب للتسريح (بابونج)|80|pcs
+أعشاب للتسريح (زهر)|80|pcs
+أعشاب للتسريح (رزيزة)|80|pcs
+ماء الورد 250 مل|110|pcs
+ماء زهر 250 مل|110|pcs`,
+'حلويات وبسكويت وتسلية':`بسكويت بالشوكولاتة|70|pcs
+بسكويت سادة|60|pcs
+بسكويت بالزبدة|80|pcs
+بسكويت بالحليب|65|pcs
+بسكويت محشو بالكريمة|75|pcs
+غوفريت|60|pcs
+كرواسون معبأ|50|pcs
+كيك بالشوكولاتة|55|pcs
+كيك بالفواكه|55|pcs
+شوكولاتة بالحليب 100 غ|120|pcs
+شوكولاتة داكنة 100 غ|150|pcs
+شوكولاتة بالبندق 100 غ|150|pcs
+قطع شوكولاتة|40|pcs
+حلوى جيلي|35|pcs
+علكة|20|pcs
+مصاصات|15|pcs
+حلوى مرطبة 200 غ|120|pcs
+رقائق بطاطس 100 غ|90|pcs
+رقائق بطاطس 200 غ|170|pcs
+ذرة منفوخة|50|pcs
+فول سوداني محمص 200 غ|150|pcs
+لوز 200 غ|450|pcs
+جوز 200 غ|500|pcs
+كاجو 200 غ|600|pcs
+تمر دقلة نور 500 غ|600|pcs
+تمر غرس 1 كغ|700|kg
+زبيب 200 غ|180|pcs
+تين مجفف 250 غ|300|pcs
+جوز الهند 200 غ|170|pcs
+كاكاو مر 100 غ|240|pcs
+قطر|120|pcs
+مربى عسل|150|pcs
+طحين اللوز 200 غ|600|pcs
+بسبوسة جاهزة|120|pcs
+جلاتين|45|pcs
+جيلي جاهز 100 غ|90|pcs
+بودينغ جاهز|60|pcs`,
+'خضر وفواكه':`طماطم 1 كغ|90|kg
+بطاطا 1 كغ|70|kg
+بصل 1 كغ|60|kg
+ثوم 1 كغ|400|kg
+جزر 1 كغ|60|kg
+كوسة 1 كغ|90|kg
+باذنجان 1 كغ|100|kg
+فلفل أخضر 1 كغ|120|kg
+فلفل حار 1 كغ|140|kg
+خيار 1 كغ|90|kg
+سلق|40|pcs
+خس|50|pcs
+شمندر 1 كغ|80|kg
+لفت 1 كغ|70|kg
+قرنبيط 1 كغ|100|kg
+ملفوف 1 كغ|60|kg
+بقدونس حزمة|20|pcs
+كزبرة حزمة|20|pcs
+نعناع حزمة|20|pcs
+ليمون 1 كغ|200|kg
+تفاح 1 كغ|300|kg
+موز 1 كغ|300|kg
+برتقال 1 كغ|150|kg
+مندرين 1 كغ|180|kg
+عنب 1 كغ|300|kg
+فراولة 1 كغ|350|kg
+بطيخ 1 كغ|60|kg
+دلاع 1 كغ|50|kg
+خوخ 1 كغ|250|kg
+إجاص 1 كغ|250|kg
+كيوي 1 كغ|600|kg
+أناناس|500|pcs
+رمان 1 كغ|300|kg
+مشمش 1 كغ|300|kg`,
+'لحوم ودواجن وأسماك':`دجاج كامل 1 كغ|420|kg
+صدر دجاج 1 كغ|650|kg
+أفخاذ دجاج 1 كغ|480|kg
+أجنحة دجاج 1 كغ|400|kg
+دجاج مجمد|420|kg
+نقانق دجاج 500 غ|420|pcs
+مرقاز 500 غ|700|pcs
+لحم بقر مفروم 1 كغ|1400|kg
+لحم بقر 1 كغ|1500|kg
+لحم غنم 1 كغ|1900|kg
+كبدة 1 كغ|1500|kg
+ديك رومي مجمد 1 كغ|700|kg
+سمك مجمد (سردين)|450|kg
+سمك مجمد (ميرلو)|800|kg
+قمرون مجمد 500 غ|900|pcs
+لحم مفروم مجمد 500 غ|600|pcs
+جبن بيتزا جاهز|250|pcs
+مرتديلا 200 غ|220|pcs
+لحم بارد دجاج 200 غ|250|pcs`,
+'مجمدات ومخبوزات':`خبز عادي|10|pcs
+خبز محسن|15|pcs
+خبز التوست|120|pcs
+كروسان|40|pcs
+بيتزا مجمدة|450|pcs
+بطاطا مجمدة 1 كغ|350|kg
+خضر مشكلة مجمدة 500 غ|220|pcs
+بوريك مجمد|350|pcs
+حلوى مجمدة|220|pcs
+آيس كريم 1 لتر|450|pcs
+آيس كريم عصا|50|pcs
+آيس كريم مخروط|60|pcs
+كيك جاهز كبير|280|pcs
+خبز البرغر|180|pcs
+خبز الهوت دوغ|160|pcs
+طحين الذرة للتغطية|90|pcs
+جلاش|120|pcs
+فطائر مجمدة|300|pcs`,
+'منظفات وغسيل':`مسحوق غسيل 1 كغ|280|pcs
+مسحوق غسيل 3 كغ|780|pcs
+مسحوق غسيل 5 كغ|1200|pcs
+مسحوق غسيل آلي 3 كغ|900|pcs
+منعم أقمشة 1 لتر|290|pcs
+منعم أقمشة 2 لتر|520|pcs
+سائل غسيل 2 لتر|700|pcs
+سائل جلي 500 مل|170|pcs
+سائل جلي 750 مل|220|pcs
+سائل جلي 1.25 لتر|320|pcs
+منظف أرضيات 1 لتر|180|pcs
+منظف أرضيات 2 لتر|320|pcs
+منظف الزجاج 500 مل|200|pcs
+منظف الحمام 750 مل|260|pcs
+معطر الجو بخاخ|250|pcs
+معطر الأرضيات|200|pcs
+ماء جافيل 1 لتر|70|pcs
+ماء جافيل 2 لتر|120|pcs
+مبيض الغسيل 1 لتر|180|pcs
+مزيل الكلس 500 مل|230|pcs
+مزيل الدهون 500 مل|220|pcs
+منظف المطبخ بخاخ|240|pcs
+مسحوق الجلي للآلة|600|pcs
+أقراص غسالة الأطباق|900|pcs
+إسفنج الجلي 3 قطع|60|pcs
+ليفة سلك 3 قطع|60|pcs
+قفازات مطاطية|120|pcs
+أكياس القمامة 30 لتر|130|pcs
+أكياس القمامة 100 لتر|290|pcs
+ممسحة أرضيات|350|pcs
+مكنسة|450|pcs
+جاروف قمامة|200|pcs
+دلو بلاستيك|250|pcs
+مبيد حشرات بخاخ|420|pcs
+مبيد الصراصير|300|pcs
+شمع معطر|200|pcs
+أعواد ثقاب|10|pcs
+ولاعة|40|pcs`,
+'عناية شخصية':`صابون يد 125 غ|60|pcs
+صابون سائل 500 مل|290|pcs
+صابون حمام 100 غ|50|pcs
+صابون غسيل (مرسيليا)|70|pcs
+شامبو 250 مل|320|pcs
+شامبو 400 مل|450|pcs
+بلسم الشعر 250 مل|350|pcs
+جل الاستحمام 500 مل|380|pcs
+معجون أسنان 75 مل|140|pcs
+معجون أسنان 100 مل|190|pcs
+فرشاة أسنان|90|pcs
+غسول الفم 250 مل|290|pcs
+مزيل العرق رول|290|pcs
+مزيل العرق بخاخ|380|pcs
+عطر جيب|300|pcs
+كريم مرطب 200 مل|350|pcs
+كريم اليدين|250|pcs
+فازلين 100 غ|120|pcs
+شفرات حلاقة 5 قطع|250|pcs
+رغوة حلاقة 200 مل|350|pcs
+مناديل ورقية (علبة)|90|pcs
+مناديل ورقية (حزمة 10)|120|pcs
+مناديل مبللة|150|pcs
+ورق التواليت 4 لفات|180|pcs
+ورق التواليت 12 لفة|480|pcs
+ورق المطبخ لفتين|140|pcs
+فوط صحية 10 قطع|180|pcs
+حفاضات أطفال مقاس 3|1100|pcs
+حفاضات أطفال مقاس 4|1200|pcs
+مناديل أطفال|160|pcs
+قطن طبي 100 غ|100|pcs
+أعواد قطنية 100|70|pcs
+مشط|60|pcs
+حناء 100 غ|90|pcs
+صبغة شعر|450|pcs
+كحل|120|pcs
+أحمر شفاه|250|pcs
+طلاء أظافر|150|pcs
+مزيل طلاء الأظافر|120|pcs`,
+'أطفال وحيوانات':`حليب رضع مرحلة 1 400 غ|1200|pcs
+حليب رضع مرحلة 2 400 غ|1200|pcs
+سيريلاك 200 غ|450|pcs
+بسكويت للأطفال|120|pcs
+عصير أطفال 125 مل|50|pcs
+رضّاعة|350|pcs
+لهاية|150|pcs
+أكل قطط 400 غ|250|pcs
+أكل كلاب 1 كغ|400|pcs
+رمل قطط 5 كغ|700|pcs
+دفتر مدرسي 96 ورقة|80|pcs
+دفتر مدرسي 192 ورقة|140|pcs
+قلم حبر جاف|20|pcs
+قلم رصاص|15|pcs
+ممحاة|20|pcs
+مسطرة|30|pcs
+حقيبة مدرسية|2000|pcs
+ألوان خشبية|250|pcs
+غراء|60|pcs
+مقص|80|pcs`,
+'أدوات منزلية وأخرى':`بطارية AA 4 قطع|200|pcs
+بطارية AAA 4 قطع|200|pcs
+مصباح LED|250|pcs
+شاحن هاتف|450|pcs
+وصلة كهربائية|600|pcs
+ورق ألومنيوم|250|pcs
+ورق الطبخ|220|pcs
+أكياس التجميد|130|pcs
+أكياس صغيرة 100|80|pcs
+أكواب بلاستيك 50|90|pcs
+صحون بلاستيك 50|120|pcs
+شوك وملاعق بلاستيك|90|pcs
+علبة حفظ الطعام|180|pcs
+كوب زجاجي|90|pcs
+طبق زجاجي|120|pcs
+سكين مطبخ|200|pcs
+مقلاة|1200|pcs
+قدر ضغط|4500|pcs
+ركوة قهوة|700|pcs
+إبريق شاي|900|pcs
+موقد غاز صغير|3500|pcs
+قارورة غاز صغيرة|1100|pcs
+حبل غسيل|150|pcs
+علاقات ملابس|180|pcs
+شمعة|20|pcs
+مصباح يدوي|350|pcs`
+};
+const CATALOG=Object.entries(CATALOG_RAW).map(([cat,t])=>({cat,items:t.split('\n').filter(Boolean).map(l=>{const[n,p,u]=l.split('|');return{name:n.trim(),price:+p,cost:Math.round(+p*0.82),unit:(u||'pcs').trim()}})}));
+/* ===== رسومات المنتجات: SVG يُولَّد من اسم المنتج وتصنيفه (بدون صور خارجية) ===== */
+const ART_RULES=[
+ [/آيس كريم/,'ice'],[/ورق (التواليت|المطبخ|ألومنيوم|الطبخ)/,'roll'],[/بخاخ|معطر|مبيد/,'spray'],[/معجون أسنان|كريم|رغوة|فازلين/,'tube'],[/صابون(?! سائل)/,'soap'],
+ [/^بيض/,'eggs'],[/خبز|كروسان|توست|بيتزا|جلاش|فطائر|عجينة/,'bread'],
+ [/دجاج|لحم|كبدة|ديك|نقانق|مرقاز|مرتديلا|سمك|قمرون|سردين مجمد/,'meat'],
+ [/تفاح|برتقال|موز|عنب|فراولة|ليمون|بطيخ|دلاع|خوخ|إجاص|كيوي|أناناس|رمان|مشمش|مندرين/,'fruit'],
+ [/طماطم 1|بطاطا 1|بصل|ثوم 1|جزر|كوسة|باذنجان|فلفل (أخضر|حار) 1|خيار|سلق|خس|شمندر|لفت|قرنبيط|ملفوف|بقدونس|كزبرة حزمة|نعناع حزمة/,'veg'],
+ [/تونة|سردين|مكاريل|معلب|كمبوت|معجون الطماطم|طماطم معلبة|حليب (مكثف|مبخر|مجفف)|قشطة/,'can'],
+ [/مربى|عسل|زيتون|مخلل|كبار|مايونيز|كاتشب|هريسة|صلصة|خردل|شوكولاتة للدهن|زبدة الفول|فلفل|كمون|كزبرة|قرفة|زنجبيل|كركم|رأس الحانوت|بابريكا|زعتر|إكليل|غار|ثوم مجفف|زعفران|توابل|قطر|ماء (الورد|زهر)/,'jar'],
+ [/حليب|لبن|رايب|زبادي/,'carton'],[/زبدة|مارجرين|جبن/,'box'],
+ [/شوكولاتة|علكة|حلوى|مصاصات|قطع شوكولاتة/,'bar'],
+ [/ماء|عصير|مشروب|زيت|خل|شراب|سائل|شامبو|جل|منظف|جافيل|مبيض|منعم|غسول|مزيل|عطر|بلسم|رضّاعة/,'bottle'],
+ [/سميد|دقيق|أرز|عدس|حمص|فاصولياء|فول جاف|شعير|ذرة 1|فريك|ملح|سكر|كسكس|طحين|شوفان|خميرة|تمر|لوز|جوز|كاجو|زبيب|تين|رقائق بطاطس|ذرة منفوخة|فول سوداني|قهوة|نشا|كاكاو|بطاطا مجمدة|حناء/,'bag'],
+ [/بسكويت|معكرونة|شعيرية|كورن|غرانولا|شاي|كيك|غوفريت|حفاضات|مسحوق|أقراص|مناديل|بطارية|سيريلاك|جيلي|بودينغ|أكياس|دفتر/,'box']
+];
+const ART_HUE=[38,48,8,205,190,330,110,355,208,172,282,22,222];
+const FRUIT_HUE={تفاح:2,برتقال:28,موز:50,عنب:285,فراولة:348,ليمون:58,بطيخ:130,دلاع:125,خوخ:20,إجاص:80,كيوي:95,أناناس:46,رمان:350,مشمش:32,مندرين:30,طماطم:5,بطاطا:35,بصل:28,ثوم:40,جزر:25,كوسة:100,باذنجان:285,فلفل:120,خيار:105,سلق:120,خس:105,شمندر:335,لفت:300,قرنبيط:60,ملفوف:100,بقدونس:120,كزبرة:115,نعناع:140};
+const ARTC=new Map();
+function artShape(name,cat){for(const[r,s]of ART_RULES)if(r.test(name))return s;return 'box'}
+function artSvg(name,cat){
+  const key=name+'|'+(cat||'');if(ARTC.has(key))return ARTC.get(key);
+  let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))>>>0;
+  const ci=typeof CATALOG!=='undefined'?CATALOG.findIndex(g=>g.cat===cat):-1;
+  let hue=(ci>=0?ART_HUE[ci]:(h%360))+((h%37)-18);
+  const w=Object.keys(FRUIT_HUE).find(k=>name.includes(k));if(w&&/fruit|veg/.test(artShape(name)))hue=FRUIT_HUE[w];
+  const sh=artShape(name,cat);
+  const c1=`hsl(${hue} 68% 52%)`,c2=`hsl(${(hue+22)%360} 72% 38%)`,lt=`hsl(${hue} 80% 90%)`,dk=`hsl(${hue} 55% 28%)`;
+  const lab=(x,y,w2,h2)=>`<rect x="${x}" y="${y}" width="${w2}" height="${h2}" rx="3" fill="#fffdf5"/><circle cx="${x+w2/2}" cy="${y+h2/2}" r="${Math.min(w2,h2)/3.2}" fill="${c2}"/>`;
+  const hi=(x,y,w2,h2)=>`<rect x="${x}" y="${y}" width="${w2}" height="${h2}" rx="${w2/2}" fill="#fff" opacity=".28"/>`;
+  let b='';
+  switch(sh){
+   case'bottle':b=`<rect x="26" y="3" width="12" height="6" rx="2" fill="${dk}"/><rect x="27" y="8" width="10" height="9" fill="${lt}"/><rect x="17" y="15" width="30" height="46" rx="9" fill="${c1}"/>${lab(19,31,26,16)}${hi(21,19,4,36)}`;break;
+   case'can':b=`<rect x="14" y="12" width="36" height="42" rx="4" fill="${c1}"/><ellipse cx="32" cy="12" rx="18" ry="5" fill="${lt}"/><ellipse cx="32" cy="54" rx="18" ry="4" fill="${c2}"/>${lab(14,25,36,18)}${hi(18,15,4,36)}`;break;
+   case'bag':b=`<path d="M14 14 L50 14 L53 58 L11 58 Z" fill="${c1}"/><path d="M14 14 l4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6" fill="${c2}"/>${lab(18,26,28,22)}${hi(17,18,4,36)}`;break;
+   case'box':b=`<rect x="12" y="9" width="40" height="50" rx="4" fill="${c1}"/><rect x="12" y="9" width="40" height="9" rx="4" fill="${c2}"/>${lab(17,26,30,20)}${hi(16,20,4,36)}`;break;
+   case'carton':b=`<polygon points="16,22 24,8 40,8 48,22" fill="${c2}"/><rect x="16" y="22" width="32" height="38" fill="${c1}"/><rect x="16" y="22" width="32" height="6" fill="${lt}" opacity=".6"/>${lab(20,32,24,18)}${hi(19,30,4,26)}`;break;
+   case'jar':b=`<rect x="19" y="6" width="26" height="10" rx="3" fill="${dk}"/><rect x="14" y="15" width="36" height="44" rx="10" fill="${c1}"/><rect x="14" y="15" width="36" height="9" rx="6" fill="${lt}" opacity=".5"/>${lab(17,30,30,18)}${hi(18,20,4,34)}`;break;
+   case'tube':b=`<rect x="24" y="4" width="16" height="10" rx="3" fill="${dk}"/><polygon points="18,14 46,14 42,58 22,58" fill="${c1}"/><rect x="21" y="55" width="22" height="5" rx="2" fill="${c2}"/>${lab(22,26,20,16)}`;break;
+   case'eggs':b=`<ellipse cx="20" cy="40" rx="11" ry="14" fill="#f4ecd8"/><ellipse cx="44" cy="40" rx="11" ry="14" fill="#efe2c4"/><ellipse cx="32" cy="32" rx="12" ry="15" fill="#fbf5e6"/><rect x="8" y="48" width="48" height="10" rx="3" fill="${c2}"/>`;break;
+   case'fruit':b=`<circle cx="32" cy="37" r="22" fill="${c1}"/><path d="M32 15 q2-10 12-9 q-1 9-12 9z" fill="hsl(120 55% 38%)"/><circle cx="24" cy="30" r="5" fill="#fff" opacity=".3"/>`;break;
+   case'veg':b=`<ellipse cx="32" cy="38" rx="16" ry="21" fill="${c1}" transform="rotate(-18 32 38)"/><path d="M30 15 q-3-10-14-8 q3 9 14 8z M34 15 q3-10 14-8 q-3 9-14 8z" fill="hsl(125 55% 36%)"/><ellipse cx="26" cy="33" rx="3" ry="7" fill="#fff" opacity=".28"/>`;break;
+   case'meat':b=`<path d="M10 36 q0-22 24-22 q20 0 20 20 q0 20-24 20 q-20 0-20-18z" fill="${c1}"/><path d="M20 36 q4-12 18-8" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/><circle cx="43" cy="38" r="6" fill="#f6efe0"/>`;break;
+   case'roll':b=`<ellipse cx="32" cy="46" rx="22" ry="8" fill="${c2}"/><rect x="10" y="22" width="44" height="24" fill="${lt}"/><ellipse cx="32" cy="22" rx="22" ry="8" fill="#fff"/><ellipse cx="32" cy="22" rx="8" ry="3" fill="${c1}"/><rect x="10" y="32" width="44" height="6" fill="${c1}" opacity=".7"/>`;break;
+   case'bar':b=`<rect x="8" y="16" width="48" height="32" rx="4" fill="${c1}" transform="rotate(-8 32 32)"/><g fill="${c2}" transform="rotate(-8 32 32)"><rect x="12" y="20" width="12" height="10" rx="2"/><rect x="26" y="20" width="12" height="10" rx="2"/><rect x="40" y="20" width="12" height="10" rx="2"/><rect x="12" y="34" width="12" height="10" rx="2"/><rect x="26" y="34" width="12" height="10" rx="2"/><rect x="40" y="34" width="12" height="10" rx="2"/></g>`;break;
+   case'bread':b=`<path d="M8 40 q0-24 24-24 q24 0 24 24 q0 14-24 14 q-24 0-24-14z" fill="hsl(32 70% 58%)"/><path d="M20 28 l6 8 M32 24 l6 10 M44 30 l4 8" stroke="hsl(30 60% 40%)" stroke-width="3" stroke-linecap="round"/>`;break;
+   case'ice':b=`<polygon points="22,32 42,32 32,60" fill="hsl(35 75% 62%)"/><circle cx="32" cy="24" r="13" fill="${c1}"/><circle cx="24" cy="18" r="8" fill="${lt}"/><circle cx="42" cy="18" r="7" fill="${c2}"/>`;break;
+   case'spray':b=`<rect x="22" y="2" width="20" height="8" rx="2" fill="${dk}"/><rect x="40" y="3" width="10" height="4" rx="2" fill="${dk}"/><rect x="24" y="10" width="16" height="8" fill="${lt}"/><rect x="17" y="18" width="30" height="42" rx="7" fill="${c1}"/>${lab(19,30,26,16)}`;break;
+   case'soap':b=`<rect x="10" y="22" width="44" height="26" rx="12" fill="${c1}"/><rect x="16" y="27" width="32" height="8" rx="4" fill="#fff" opacity=".35"/><circle cx="46" cy="14" r="5" fill="${lt}"/><circle cx="52" cy="22" r="3" fill="${lt}"/>`;break}
+  const svg=`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="32" cy="61" rx="20" ry="2.4" fill="#000" opacity=".12"/>${b}</svg>`;
+  ARTC.set(key,svg);return svg}
+const artUrl=(name,cat)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSvg(name,cat));
+/* ================= أدوات عامة ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const ORIENT_KEY='nach3d.orientation.v1';
+function applyOrientation(mode,notify=true){
+  const b=document.body;b.classList.remove('nach-flip180','nach-landscape-cw','nach-landscape-ccw');
+  if(mode==='flip')b.classList.add('nach-flip180');
+  if(mode==='cw')b.classList.add('nach-landscape-cw');
+  if(mode==='ccw')b.classList.add('nach-landscape-ccw');
+  try{localStorage.setItem(ORIENT_KEY,mode)}catch{}
+  if(mode==='cw'||mode==='ccw'){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch{}}
+  else{try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch{}}
+  if(notify){const el=document.getElementById('orientStatus');if(el)el.textContent=mode==='auto'?'الوضع التلقائي':mode==='flip'?'تم قلب الواجهة 180 درجة':mode==='cw'?'الوضع الأفقي باتجاه اليمين':'الوضع الأفقي باتجاه اليسار';}
+  setTimeout(()=>{if(R.gl&&R.cv){const w=R.cv.clientWidth,h=R.cv.clientHeight;if(w&&h){R.cv.width=0;R.cv.height=0}}},80);
+}
+function pointerLocal(x,y){const m=localStorage.getItem(ORIENT_KEY)||'auto';if(m==='cw')return{x:y,y:innerHeight-x};if(m==='ccw')return{x:innerWidth-y,y:x};if(m==='flip')return{x:innerWidth-x,y:innerHeight-y};return{x,y};}
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d=null){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const gm=n=>Math.round(n).toLocaleString('en-US')+' دج';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const num=v=>{const n=typeof v==='number'?v:parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return Number.isFinite(n)?n:0};
+const qfmt=v=>{const n=num(v);return Number.isInteger(n)?String(n):String(+n.toFixed(3))};
+const fmtT=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const hsl=(h,s,l)=>{h=((h%360)+360)%360/360;s=Math.min(1,s);const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[f(h+1/3),f(h),f(h-1/3)]};
+const mulc=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
+
+/* ================= الصوت ================= */
+const SFX={on:ls.get('nach3d.sfx',true)!==false,vol:ls.get('nach3d.vol',.6),ctx:null,
+  init(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch{}}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume().catch(()=>{})},
+  tone(f,t,d,type='sine',v=.25,to){const c=this.ctx;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,c.currentTime+t);if(to)o.frequency.exponentialRampToValueAtTime(to,c.currentTime+t+d);
+    g.gain.setValueAtTime(0.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(v*this.vol,c.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t+d);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+d+.02)},
+  noise(t,d,v=.2,f=2000){const c=this.ctx;const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+    const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=c.createGain();g.gain.value=v*this.vol;s.connect(fl).connect(g).connect(c.destination);s.start(c.currentTime+t)},
+  play(n){if(!this.on)return;this.init();if(!this.ctx)return;try{({
+    key:()=>this.tone(900,0,.04,'square',.08),
+    pop:()=>this.tone(520,0,.08,'sine',.12,760),
+    buy:()=>{this.tone(440,0,.08,'triangle',.2);this.tone(660,.07,.1,'triangle',.2)},
+    coin:()=>{this.tone(988,0,.08,'square',.12);this.tone(1319,.07,.25,'square',.12)},
+    register:()=>{this.noise(0,.08,.4,3000);this.tone(1175,.05,.12,'triangle',.25);this.tone(1568,.14,.35,'triangle',.25)},
+    bell:()=>{this.tone(1320,0,.5,'sine',.15);this.tone(1760,.02,.4,'sine',.1)},
+    error:()=>{this.tone(220,0,.18,'sawtooth',.2,110);this.tone(160,.16,.22,'sawtooth',.2,80)},
+    ok:()=>[523,659,784,1047].forEach((f,i)=>this.tone(f,i*.08,.16,'triangle',.2)),
+    level:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>this.tone(f,i*.1,.2,'square',.13)),
+    wipe:()=>this.noise(0,.22,.22,1800),
+    alarm:()=>{this.tone(880,0,.14,'square',.16);this.tone(660,.15,.14,'square',.16);this.tone(880,.3,.14,'square',.16)},
+    caught:()=>{this.tone(392,0,.1,'triangle',.2);this.tone(587,.09,.1,'triangle',.2);this.tone(784,.18,.3,'triangle',.2)},
+    tick:()=>this.tone(1100,0,.05,'square',.1)}[n]||(()=>{}))()}catch{}},
+  toggle(){this.on=!this.on;ls.set('nach3d.sfx',this.on);if(this.on)this.play('ok')},
+  setVol(v){this.vol=v;ls.set('nach3d.vol',v)}};
+document.addEventListener('pointerdown',()=>SFX.init());
+
+/* ================= رياضيات المصفوفات ================= */
+const M4={
+  mul(a,b,o=new Float32Array(16)){for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o},
+  persp(f,asp,n,fa){const t=1/Math.tan(f/2),nf=1/(n-fa);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(fa+n)*nf,-1,0,0,2*fa*n*nf,0])},
+  look(e,c,u){let zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2],l=Math.hypot(zx,zy,zz);zx/=l;zy/=l;zz/=l;
+    let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx;l=Math.hypot(xx,xy,xz);xx/=l;xy/=l;xz/=l;
+    const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+    return new Float32Array([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1])}
+};
+
+/* ================= بناء الأشكال الهندسية ================= */
+/* كل رأس: موضع(3) + اتجاه ضوئي(3) + لون(3) */
+function emit(a,p,n,c){a.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2])}
+function quadN(a,P,N,c){ // يضبط ترتيب الرؤوس تلقائياً ليكون الوجه نحو الخارج
+  const ux=P[1][0]-P[0][0],uy=P[1][1]-P[0][1],uz=P[1][2]-P[0][2],vx=P[3][0]-P[0][0],vy=P[3][1]-P[0][1],vz=P[3][2]-P[0][2];
+  const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;
+  const fx=N[0][0]+N[1][0]+N[2][0]+N[3][0],fy=N[0][1]+N[1][1]+N[2][1]+N[3][1],fz=N[0][2]+N[1][2]+N[2][2]+N[3][2];
+  if(cx*fx+cy*fy+cz*fz<0){P=[P[0],P[3],P[2],P[1]];N=[N[0],N[3],N[2],N[1]]}
+  for(const i of [0,1,2,0,2,3])emit(a,P[i],N[i],c)}
+function quad1(a,P,n,c){quadN(a,P,[n,n,n,n],c)}
+const BOXF=[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[0,1,0],[1,0,0]]];
+function boxG(a,cx,cy,cz,sx,sy,sz,ry,c){
+  const cs=Math.cos(ry),sn=Math.sin(ry);
+  const T=(x,y,z)=>{const lx=x*sx,lz=z*sz;return[cx+lx*cs+lz*sn,cy+y*sy,cz-lx*sn+lz*cs]};
+  for(const[n,u,v]of BOXF){
+    const P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>T((n[0]+u[0]*s+v[0]*t)*.5,(n[1]+u[1]*s+v[1]*t)*.5,(n[2]+u[2]*s+v[2]*t)*.5));
+    quad1(a,P,[n[0]*cs+n[2]*sn,n[1],-n[0]*sn+n[2]*cs],c)}}
+function cylG(a,cx,cy,cz,rx,h,rz,c,seg=14){
+  const y0=cy-h/2,y1=cy+h/2;
+  for(let i=0;i<seg;i++){const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2;
+    const c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+    const p=(co,si,y)=>[cx+co*rx,y,cz+si*rz];
+    quadN(a,[p(c0,s0,y0),p(c1,s1,y0),p(c1,s1,y1),p(c0,s0,y1)],[[c0,0,s0],[c1,0,s1],[c1,0,s1],[c0,0,s0]],c);
+    for(const[y,ny]of[[y1,1],[y0,-1]]){const P=[[cx,y,cz],p(c0,s0,y),p(c1,s1,y)],N=[0,ny,0];
+      const ex=P[1][0]-P[0][0],ez=P[1][2]-P[0][2],fx=P[2][0]-P[0][0],fz=P[2][2]-P[0][2];const cy_=ez*fx-ex*fz; // y-component of cross(e,f)
+      const o=(cy_*ny>=0)?[0,1,2]:[0,2,1];for(const k of o)emit(a,P[k],N,c)}}}
+function sphG(a,cx,cy,cz,rx,ry,rz,c,la=7,lo=12){
+  const P=(i,j)=>{const t=i/la*Math.PI,p=j/lo*Math.PI*2;return[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)]};
+  for(let i=0;i<la;i++)for(let j=0;j<lo;j++){
+    const q=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)];
+    quadN(a,q.map(v=>[cx+v[0]*rx,cy+v[1]*ry,cz+v[2]*rz]),q,c)}}
+
+/* ================= المحرك ================= */
+const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uVP;uniform mat4 uM;uniform mat3 uR;uniform vec3 uIS;uniform vec3 uTint;
+varying vec3 vN;varying vec3 vC;varying float vD;varying vec3 vW;
+void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=uR*(aN*uIS);vC=aC*uTint;vec4 p=uVP*w;vD=p.w;gl_Position=p;}`;
+const FS=`precision mediump float;varying vec3 vN;varying vec3 vC;varying float vD;
+uniform vec3 uSunDir;uniform vec3 uSunCol;uniform vec3 uAmb;uniform vec3 uFog;uniform float uFogN;uniform float uFogF;uniform float uUnlit;uniform float uAlpha;
+uniform vec3 uEye;varying vec3 vW;
+void main(){vec3 n=normalize(vN);float d=max(dot(n,uSunDir),0.);float h=.5+.5*n.y;
+vec3 lit=vC*(uAmb*(.62+.38*h)+uSunCol*d);vec3 col=mix(lit,vC,uUnlit);float f=clamp((vD-uFogN)/(uFogF-uFogN),0.,1.);
+if(vW.y<.006&&n.y>.9&&vW.x>-11.&&vW.x<11.&&vW.z>-8.&&vW.z<7.){
+vec3 v=normalize(vW-uEye);vec3 r=vec3(v.x,-v.y,v.z);vec2 h=vW.xz+r.xz*(3.2/max(r.y,.05));
+float lx=abs(mod(h.x+10.,4.)-2.),lz=abs(mod(h.y+6.8,2.6)-1.3);
+float in_=step(abs(h.x),10.5)*step(-7.5,h.y)*step(h.y,6.5);
+col=mix(col,vec3(.8,.85,.92),.3*pow(1.-clamp(r.y,0.,1.),3.));
+col+=in_*(1.-smoothstep(.35,.95,lx))*(1.-smoothstep(.1,.4,lz))*.28;}
+if(vC.x>1.5){col=vC-2.;f=0.;}
+gl_FragColor=vec4(mix(col,uFog,f),uAlpha);}`;
+
+const R={gl:null,ok:false};
+function initR(cv){
+  const gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})||cv.getContext('experimental-webgl');
+  if(!gl)return false;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(p));return false}
+  gl.useProgram(p);
+  const U={};['uVP','uM','uR','uIS','uTint','uSunDir','uSunCol','uAmb','uFog','uFogN','uFogF','uUnlit','uAlpha','uEye'].forEach(n=>U[n]=gl.getUniformLocation(p,n));
+  R.gl=gl;R.cv=cv;R.U=U;R.aP=gl.getAttribLocation(p,'aP');R.aN=gl.getAttribLocation(p,'aN');R.aC=gl.getAttribLocation(p,'aC');
+  gl.enableVertexAttribArray(R.aP);gl.enableVertexAttribArray(R.aN);gl.enableVertexAttribArray(R.aC);
+  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  const I3=new Float32Array([1,0,0,0,1,0,0,0,1]),I4=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+  R.I3=I3;R.I4=I4;R.model=new Float32Array(16);R.rot=new Float32Array(9);
+  R.batch=arr=>{const f=new Float32Array(arr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);return{b,n:f.length/9}};
+  R.free=b=>{if(b)gl.deleteBuffer(b.b)};
+  const bind=b=>{gl.bindBuffer(gl.ARRAY_BUFFER,b.b);gl.vertexAttribPointer(R.aP,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(R.aN,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(R.aC,3,gl.FLOAT,false,36,24)};
+  R.drawStatic=b=>{if(!b)return;bind(b);gl.uniformMatrix4fv(U.uM,false,I4);gl.uniformMatrix3fv(U.uR,false,I3);gl.uniform3f(U.uIS,1,1,1);gl.uniform3f(U.uTint,1,1,1);gl.uniform1f(U.uAlpha,1);gl.uniform1f(U.uUnlit,0);gl.drawArrays(gl.TRIANGLES,0,b.n)};
+  /* أشكال وحدة للرسم الديناميكي */
+  const W=[1,1,1];const ub=[];boxG(ub,0,0,0,1,1,1,0,W);const uc=[];cylG(uc,0,0,0,.5,1,.5,W,14);const us=[];sphG(us,0,0,0,.5,.5,.5,W,8,12);
+  R.M={box:R.batch(ub),cyl:R.batch(uc),sph:R.batch(us)};
+  /* رسم جزء: موضع المحور P، دوران y، إزاحة محلية o، ميل x، إزاحة على الجزء f، الحجم s */
+  R.part=(m,px,py,pz,ry,ox,oy,oz,rxa,fx,fy,fz,sx,sy,sz,col,alpha=1,unlit=0)=>{
+    const c=Math.cos(ry),s=Math.sin(ry),ca=Math.cos(rxa),sa=Math.sin(rxa);
+    const c0x=c,c0y=0,c0z=-s, c1x=s*sa,c1y=ca,c1z=c*sa, c2x=s*ca,c2y=-sa,c2z=c*ca;
+    const tx=px+c*ox+s*oz+c0x*fx+c1x*fy+c2x*fz, ty=py+oy+c0y*fx+c1y*fy+c2y*fz, tz=pz-s*ox+c*oz+c0z*fx+c1z*fy+c2z*fz;
+    const M=R.model;M[0]=c0x*sx;M[1]=c0y*sx;M[2]=c0z*sx;M[3]=0;M[4]=c1x*sy;M[5]=c1y*sy;M[6]=c1z*sy;M[7]=0;M[8]=c2x*sz;M[9]=c2y*sz;M[10]=c2z*sz;M[11]=0;M[12]=tx;M[13]=ty;M[14]=tz;M[15]=1;
+    const Rt=R.rot;Rt[0]=c0x;Rt[1]=c0y;Rt[2]=c0z;Rt[3]=c1x;Rt[4]=c1y;Rt[5]=c1z;Rt[6]=c2x;Rt[7]=c2y;Rt[8]=c2z;
+    const mesh=R.M[m];bind(mesh);
+    gl.uniformMatrix4fv(U.uM,false,M);gl.uniformMatrix3fv(U.uR,false,Rt);gl.uniform3f(U.uIS,1/sx,1/sy,1/sz);gl.uniform3f(U.uTint,col[0],col[1],col[2]);gl.uniform1f(U.uAlpha,alpha);gl.uniform1f(U.uUnlit,unlit);
+    if(alpha<1)gl.depthMask(false);
+    gl.drawArrays(gl.TRIANGLES,0,mesh.n);
+    if(alpha<1)gl.depthMask(true)};
+  R.ok=true;return true}
+
+/* الكاميرا والإضاءة */
+const PC_FIRST_PERSON=true;
+const CAM={yaw:0,pitch:0,dist:9.2,zoom:1,tx:-1,ty:.8,tz:4.8,fov:.82,vp:new Float32Array(16),ex:0,ey:0,ez:0};
+const LIGHT={sunDir:[.45,.8,.4],sunCol:[.8,.74,.62],amb:[.62,.66,.78],fog:[.74,.86,.97]};
+function beginFrame(){
+  const gl=R.gl,cv=R.cv;const dpr=Math.min(window.devicePixelRatio||1,1.75);
+  const w=cv.clientWidth||320,h=cv.clientHeight||240,W=Math.round(w*dpr),H=Math.round(h*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  gl.viewport(0,0,W,H);const f=LIGHT.fog;gl.clearColor(f[0],f[1],f[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const asp=W/H,fit=asp<1?1+(1-asp)*.85:asp>1.6?.86:1,d=CAM.dist*CAM.zoom*fit;
+  let PROJ,V;
+  if(PC_FIRST_PERSON&&G&&ST.phase!=='boot'){
+    // كاميرا من مستوى عين اللاعب: لا تظهر الشخصية أمام الكاميرا.
+    const cp=Math.cos(CAM.pitch),sp=Math.sin(CAM.pitch),eyeY=1.62,look=6;
+    CAM.ex=P.x;CAM.ey=eyeY;CAM.ez=P.z;
+    CAM.tx=CAM.ex-Math.sin(CAM.yaw)*cp*look;
+    CAM.ty=eyeY-sp*look;
+    CAM.tz=CAM.ez-Math.cos(CAM.yaw)*cp*look;
+    PROJ=M4.persp(CAM.fov/CAM.zoom,asp,.08,160);
+    V=M4.look([CAM.ex,CAM.ey,CAM.ez],[CAM.tx,CAM.ty,CAM.tz],[0,1,0]);
+  }else{
+    const cp=Math.cos(CAM.pitch),sp=Math.sin(CAM.pitch);
+    CAM.ex=CAM.tx+d*Math.sin(CAM.yaw)*cp;CAM.ey=CAM.ty+d*sp;CAM.ez=CAM.tz+d*Math.cos(CAM.yaw)*cp;
+    PROJ=M4.persp(CAM.fov,asp,.5,160);V=M4.look([CAM.ex,CAM.ey,CAM.ez],[CAM.tx,CAM.ty,CAM.tz],[0,1,0]);
+  }
+  M4.mul(PROJ,V,CAM.vp);
+  const U=R.U;gl.uniformMatrix4fv(U.uVP,false,CAM.vp);gl.uniform3f(U.uEye,CAM.ex,CAM.ey,CAM.ez);
+  const l=Math.hypot(...LIGHT.sunDir);gl.uniform3f(U.uSunDir,LIGHT.sunDir[0]/l,LIGHT.sunDir[1]/l,LIGHT.sunDir[2]/l);
+  gl.uniform3fv(U.uSunCol,LIGHT.sunCol);gl.uniform3fv(U.uAmb,LIGHT.amb);gl.uniform3fv(U.uFog,LIGHT.fog);gl.uniform1f(U.uFogN,36);gl.uniform1f(U.uFogF,110);
+  return{w,h}}
+function project(x,y,z,out){
+  const v=CAM.vp,cv=R.cv;const cx=v[0]*x+v[4]*y+v[8]*z+v[12],cy=v[1]*x+v[5]*y+v[9]*z+v[13],cw=v[3]*x+v[7]*y+v[11]*z+v[15];
+  out[0]=(cx/cw+1)/2*cv.clientWidth;out[1]=(1-cy/cw)/2*cv.clientHeight;out[2]=cw;return out}
+/* ================= تخطيط المحل ================= */
+const ROOM={x0:-11,x1:11,z0:-8,z1:7,h:3.2};
+const ROWZ=[-6.8,-4.2,-1.6,1.0];
+const BAYX=i=>-5.25+i*1.5;
+const slotPos=s=>({x:BAYX(s%6),z:ROWZ[Math.floor(s/6)]});
+const standPos=s=>{const p=slotPos(s);return{x:p.x,z:p.z+1.3}};
+const QX=5.7,QZ0=1.8,QDZ=.95,QMAX=6;
+const qPos=i=>({x:QX,z:QZ0+i*QDZ});
+const DOOR={x:-1,z:5.7};
+const NSLOT=24;
+const ZONES=[
+  {k:'supplier',x:-8.3,z:-6.1,r:1.8,t:'المورد',v:'اطلب بضاعة',ax:-10,az:-6.1},
+  {k:'office',x:-8.3,z:-1.5,r:1.8,t:'مكتب الإدارة',v:'افتح',ax:-10,az:-1.5},
+  {k:'store',x:8.7,z:-2.9,r:1.9,t:'المخزن',v:'افتح',ax:9.1,az:-5.6},
+  {k:'register',x:8.9,z:1.8,r:1.7,t:'الكاشير',v:'اخدم',ax:7,az:1.8},
+  {k:'door',x:DOOR.x,z:4.9,r:1.7,t:'باب المحل',v:'افتح المحل',ax:-1,az:6.6}
+];
+for(let s=0;s<NSLOT;s++){const p=standPos(s);ZONES.push({k:'shelf',s,x:p.x,z:p.z,r:.95,t:'',v:'الرف',ax:p.x,az:p.z-1.3})}
+const OBST=[
+  ...ROWZ.map(z=>[-6.0,3.0,z-.32,z+.32]),
+  [6.45,7.55,-.1,3.7],[-10.9,-9.2,-7.3,-4.9],[-10.9,-9.2,-2.7,-.3],[7.7,10.5,-7.6,-4.0],[10.15,10.95,-.4,4.0]
+];
+const PB={x0:-10.45,x1:10.45,z0:-7.4,z1:6.5};
+function collide(p,r){
+  p.x=clamp(p.x,PB.x0,PB.x1);p.z=clamp(p.z,PB.z0,PB.z1);
+  for(const[a,b,c,d]of OBST){
+    const nx=clamp(p.x,a,b),nz=clamp(p.z,c,d);let dx=p.x-nx,dz=p.z-nz;const dd=dx*dx+dz*dz;
+    if(dd<r*r){
+      if(dd>1e-6){const l=Math.sqrt(dd);p.x=nx+dx/l*r;p.z=nz+dz/l*r}
+      else{const l=p.x-a,rr=b-p.x,t=p.z-c,bt=d-p.z,m=Math.min(l,rr,t,bt);if(m===l)p.x=a-r;else if(m===rr)p.x=b+r;else if(m===t)p.z=c-r;else p.z=d+r}}}
+}
+/* مسار بين نقطتين دون عبور الرفوف: عبر ممر غربي أو شرقي */
+function route(x,z,tx,tz){
+  const inZone=zz=>zz<3.5;
+  if(Math.abs(z-tz)<.25||(!inZone(z)&&!inZone(tz)))return[{x:tx,z:tz}];
+  const W=-7.2,E=4.4;
+  const cx=(Math.abs(x-W)+Math.abs(tx-W)<Math.abs(x-E)+Math.abs(tx-E))?W:E;
+  return[{x:cx,z},{x:cx,z:tz},{x:tx,z:tz}];
+}
+
+/* ================= مظهر المنتجات ================= */
+const PV=new Map();
+function prodVis(pid){
+  if(PV.has(pid))return PV.get(pid);
+  const p=GP[pid];let h=0;for(const c of p.name)h=(h*31+c.charCodeAt(0))>>>0;
+  let hue=ART_HUE[p.ci]+((h%37)-18);
+  const sh=artShape(p.name,p.cat);
+  const w=Object.keys(FRUIT_HUE).find(k=>p.name.includes(k));if(w&&/fruit|veg/.test(sh))hue=FRUIT_HUE[w];
+  const col=hsl(hue,.68,.52),col2=hsl(hue+22,.7,.38);
+  let k;
+  if(/bottle|spray|tube/.test(sh))k={t:'cyl',w:.11,h:.3};
+  else if(/can|jar/.test(sh))k={t:'cyl',w:.14,h:.15};
+  else if(sh==='carton')k={t:'box',w:.16,h:.27,d:.12};
+  else if(sh==='bag')k={t:'box',w:.23,h:.26,d:.1};
+  else if(/fruit|veg/.test(sh))k={t:'sph',w:.18,h:.18};
+  else if(sh==='bread'||sh==='meat'||sh==='eggs')k={t:'box',w:.24,h:.12,d:.18};
+  else k={t:'box',w:.2,h:.24,d:.12};
+  const r={col,col2,hue,...k};PV.set(pid,r);return r}
+
+/* ================= أرقام ولافتات ثلاثية الأبعاد ================= */
+const GLYPH={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001001001',8:'111101111101111',9:'111101111001111',N:'101111111111101',A:'010101111101101',C:'111100100100111',H:'101101111101101',M:'101111111101101',R:'110101110101101',K:'101101110101101',E:'111100110100111',T:'111010010010010'};
+/* cell(dx,dy): مركز كل نقطة مضيئة، والنص متمركز أفقياً */
+function glyphs(str,px,cell){const x0=-(str.length*4-1)*px/2;[...str].forEach((ch,i)=>{const g=GLYPH[ch];if(g)for(let k=0;k<15;k++)if(g[k]==='1')cell(x0+(i*4+k%3)*px+px/2,(2-Math.floor(k/3))*px)})}
+
+/* ================= المجسمات الثابتة ================= */
+function buildMain(){
+  const a=[];const Rm=ROOM;
+  const flo=(x0,z0,x1,z1,y,c)=>quad1(a,[[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0]],[0,1,0],c);
+  /* الأرض والرصيف والشارع */
+  flo(-70,-70,70,70,-.03,[.52,.68,.46]);
+  flo(-16,7,16,10,0,[.8,.8,.78]);
+  flo(-70,10,70,16,-.005,[.34,.36,.4]);flo(-70,17,70,23,-.005,[.22,.23,.27]);flo(-70,16,70,17,-.004,[.78,.78,.76]);
+  for(let x=-30;x<30;x+=4)boxG(a,x,0,20,1.8,.012,.14,0,[.92,.92,.88]);
+  for(let x=-18;x<=18;x+=3)boxG(a,x,0,12.6,.1,.012,4.6,0,[.95,.95,.92]);
+  /* أرضية المحل: بلاط */
+  for(let i=0;i<22;i++)for(let j=0;j<15;j++){const c=(i+j)%2?[.95,.96,.98]:[.85,.89,.96];flo(Rm.x0+i,Rm.z0+j,Rm.x0+i+1,Rm.z0+j+1,0,c)}
+  /* الجدران (تُرى من الداخل فقط) */
+  const wall=(P,n,c)=>quad1(a,P,n,c);
+  const lo=[.24,.42,.82],up=[.96,.94,.88],H=Rm.h,M=1.0;
+  const wz=(z,x0,x1,n)=>{wall([[x0,0,z],[x1,0,z],[x1,M,z],[x0,M,z]],n,lo);wall([[x0,M,z],[x1,M,z],[x1,H,z],[x0,H,z]],n,up)};
+  const wx=(x,z0,z1,n)=>{wall([[x,0,z0],[x,0,z1],[x,M,z1],[x,M,z0]],n,lo);wall([[x,M,z0],[x,M,z1],[x,H,z1],[x,H,z0]],n,up)};
+  wz(Rm.z0,Rm.x0,Rm.x1,[0,0,1]);wx(Rm.x0,Rm.z0,Rm.z1,[1,0,0]);wx(Rm.x1,Rm.z0,Rm.z1,[-1,0,0]);
+  const front=(x0,x1,y0,y1,c)=>{wall([[x0,y0,Rm.z1],[x1,y0,Rm.z1],[x1,y1,Rm.z1],[x0,y1,Rm.z1]],[0,0,-1],c);quad1(a,[[x0,y0,Rm.z1+.02],[x1,y0,Rm.z1+.02],[x1,y1,Rm.z1+.02],[x0,y1,Rm.z1+.02]],[0,0,1],[.9,.9,.88])};
+  front(Rm.x0,-2,0,.45,lo);front(Rm.x0,-2,2.5,H,up);front(0,Rm.x1,0,.45,lo);front(0,Rm.x1,2.5,H,up);
+  for(const[p,q]of[[-11,-9.5],[-6.3,-5.9],[-2.5,-2],[0,.5],[3.7,4.1],[7.3,11]])front(p,q,.45,2.5,up);
+  for(const x of [-9.5,-7.9,-6.3,-5.9,-4.2,-2.5,.5,2.1,3.7,4.1,5.7,7.3])boxG(a,x,1.47,Rm.z1,.07,2.06,.1,0,[.2,.23,.3]);
+  wall([[-2,2.5,Rm.z1],[0,2.5,Rm.z1],[0,H,Rm.z1],[-2,H,Rm.z1]],[0,0,-1],up);
+  /* سقف وإنارة سقفية (تُرى من الأسفل فقط) */
+  const ceil=(x0,z0,x1,z1,y,c)=>quad1(a,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],[0,-1,0],c);
+  ceil(Rm.x0,Rm.z0,Rm.x1,Rm.z1,H,[2.84,2.85,2.87]);
+  for(let x=-8;x<=8;x+=4)for(let k=0;k<5;k++){const z=-5.5+k*2.6;ceil(x-.75,z-.22,x+.75,z+.22,H-.01,[2.62,2.66,2.72]);ceil(x-.68,z-.16,x+.68,z+.16,H-.02,[3,3,2.97])}
+  /* لافتة NACH Market: داخلية فوق الباب وخارجية على الواجهة */
+  boxG(a,-1,2.86,Rm.z1-.04,3.5,.56,.05,0,[.08,.2,.5]);
+  glyphs('NACH MARKET',.07,(dx,dy)=>boxG(a,-1-dx,2.72+dy,Rm.z1-.08,.068,.068,.02,0,[2.99,2.99,2.99]));
+  boxG(a,-1,3.75,Rm.z1+.1,7,1,.14,0,[.08,.2,.5]);
+  glyphs('NACH MARKET',.14,(dx,dy)=>boxG(a,-1+dx,3.47+dy,Rm.z1+.19,.136,.136,.04,0,[3,2.86,2.3]));
+  /* حواف الجدران العلوية والأعمدة */
+  const rim=[.98,.98,.96];
+  boxG(a,0,H+.06,Rm.z0,22.2,.12,.18,0,rim);boxG(a,Rm.x0,H+.06,0,.18,.12,15.2,0,rim);boxG(a,Rm.x1,H+.06,0,.18,.12,15.2,0,rim);
+  boxG(a,-1,H+.06,Rm.z1,2,.12,.18,0,rim);
+  for(const x of [-2,0])boxG(a,x,H/2,Rm.z1,.14,H,.22,0,[.2,.28,.5]);
+  boxG(a,-1,.012,6.3,1.7,.02,.9,0,[.55,.16,.16]);
+  /* الرفوف */
+  const wood=[.62,.45,.28],steel=[.86,.88,.93],dark=[.3,.33,.42];
+  for(let r=0;r<4;r++){const z=ROWZ[r];
+    for(let c=0;c<6;c++){const x=BAYX(c);
+      boxG(a,x,.95,z-.27,1.5,1.9,.05,0,steel);
+      boxG(a,x,.06,z,1.5,.12,.56,0,dark);
+      for(const y of [.16,.66,1.16])boxG(a,x,y,z,1.5,.04,.54,0,steel)}
+    for(let c=0;c<=6;c++)boxG(a,BAYX(0)-.75+c*1.5,.95,z,.05,1.9,.56,0,[.7,.73,.8])}
+  /* ثلاجات الجدار الخلفي */
+  for(let i=0;i<8;i++){boxG(a,-6+i*1.7,1.05,-7.55,1.5,2.1,.7,0,[.8,.9,.96]);boxG(a,-6+i*1.7,1.05,-7.17,1.3,1.8,.04,0,[.55,.8,.92])}
+  /* الكاشير */
+  boxG(a,7,.5,1.8,1,1,3.6,0,[.2,.42,.9]);boxG(a,7,1.03,1.8,1.12,.06,3.72,0,[.96,.96,.97]);
+  boxG(a,6.75,1.075,1.8,.5,.03,3.3,0,[.22,.24,.28]);
+  boxG(a,7.25,1.3,2.5,.5,.32,.5,0,[.2,.24,.34]);boxG(a,7.12,1.5,2.5,.06,.26,.4,.0,[.45,.9,.7]);
+  boxG(a,7.25,1.2,.9,.4,.14,.3,0,[.32,.34,.4]);
+  boxG(a,8.2,.01,1.8,1.6,.02,3.2,0,[.28,.32,.42]);
+  /* ماسح المنتجات */
+  boxG(a,6.75,1.11,2.0,.42,.06,.42,0,[.12,.13,.16]);boxG(a,6.75,1.145,2.0,.3,.008,.025,0,[3,2.15,2.15]);boxG(a,6.75,1.145,2.0,.025,.008,.3,0,[3,2.15,2.15]);
+  /* عمود شاشة الأسعار */
+  boxG(a,6.9,1.3,1.35,.07,.5,.07,0,[.3,.32,.38]);boxG(a,6.9,1.68,1.35,.1,.34,.7,0,[.08,.09,.12]);
+  /* أكياس التسوق */
+  for(let i=0;i<3;i++){const z=.35+i*.3,x=6.85,g=[.14,.55-i*.04,.34];boxG(a,x,1.24,z,.3,.36,.2,0,g);boxG(a,x,1.27,z,.31,.08,.21,0,[.96,.96,.92]);
+    for(const d of[-.07,.07])boxG(a,x+d,1.48,z,.02,.12,.02,0,g);boxG(a,x,1.54,z,.16,.02,.02,0,g)}
+  /* خطّ الطابور */
+  boxG(a,5.0,.012,4.2,.08,.02,5.6,0,[.98,.78,.18]);
+  /* رف خلف الكاشير */
+  boxG(a,10.55,1.0,1.8,.8,2.0,4.4,0,[.55,.4,.26]);
+  for(let i=0;i<8;i++)for(const y of [.55,1.2,1.75]){const col=hsl(i*47+y*60,.6,.55);boxG(a,10.15,y,.0+i*.5,.12,.24,.3,0,col)}
+  /* مكتب المورد */
+  boxG(a,-10.05,.4,-6.1,1.6,.8,2.4,0,wood);boxG(a,-10.2,1.08,-6.1,.1,.5,.8,0,[.12,.14,.2]);boxG(a,-10.15,1.08,-6.1,.02,.42,.7,0,[.4,.8,1]);
+  boxG(a,-9.6,.45,-6.1,.5,.9,.5,0,[.18,.2,.28]);
+  boxG(a,-10.05,.4,-1.5,1.6,.8,2.4,0,wood);boxG(a,-10.1,.9,-1.9,.5,.2,.6,.2,[.95,.95,.9]);boxG(a,-10.1,.86,-1.0,.4,.12,.5,-.1,[.9,.35,.3]);
+  cylG(a,-10.2,.95,-.55,.12,.3,.12,[.7,.38,.25]);sphG(a,-10.2,1.25,-.55,.22,.22,.22,[.3,.65,.35]);
+  boxG(a,-9.6,.45,-1.5,.5,.9,.5,0,[.18,.2,.28]);
+  /* نباتات */
+  for(const[x,z]of[[-10.3,5.8],[1.4,6.2],[10.3,6.1],[10.4,-7.2]]){cylG(a,x,.28,z,.26,.56,.26,[.75,.45,.3]);sphG(a,x,.85,z,.42,.42,.42,[.28,.62,.34]);sphG(a,x,1.2,z,.28,.28,.28,[.34,.7,.38])}
+  /* لوحات صغيرة للمداخل */
+  /* أشجار وأعمدة إنارة وسيارات */
+  for(const[x,z]of[[-14,8.2],[14.5,8.2],[-26,5],[26,3]]){cylG(a,x,1,z,.28,2,.28,[.45,.3,.2]);sphG(a,x,2.8,z,1.5,1.4,1.5,[.3,.6,.3]);sphG(a,x+.6,3.5,z,1,.9,1,[.36,.68,.34])}
+  const car=(x,z,c)=>{boxG(a,x,.5,z,2.2,.6,4,0,c);boxG(a,x,1.05,z-.2,1.9,.5,2.0,0,mulc(c,1.1));boxG(a,x,1.05,z-.2,1.92,.3,1.6,0,[.5,.7,.85]);
+    for(const[dx,dz]of[[-1.12,1.2],[1.12,1.2],[-1.12,-1.2],[1.12,-1.2]])boxG(a,x+dx,.3,z+dz,.22,.6,.6,0,[.1,.1,.12])};
+  /* العجلات: أسطوانات محورها y فتظهر قرصاً؛ نضيف طبقة صغيرة */
+  [[-10.5,[.82,.25,.22]],[-4.5,[.93,.93,.92]],[4.5,[.2,.35,.62]],[10.5,[.62,.64,.68]]].forEach(([x,c])=>car(x,12.6,c));
+  boxG(a,8,1,10.6,.1,2,.1,0,[.3,.3,.34]);boxG(a,8,2.2,10.6,.8,.8,.08,0,[.1,.3,.8]);
+  return a}
+
+/* ================= مجسمات تتغير: الرفوف والمخزن ================= */
+function buildProducts(){
+  const a=[];const cap=shelfCap();
+  for(let s=0;s<NSLOT;s++){
+    const pid=G.slots[s],p=slotPos(s);
+    boxG(a,p.x,1.84,p.z,1.5,.24,.6,0,pid>=0?hsl(prodVis(pid).hue,.62,.5):[.66,.69,.76]);
+    if(pid<0)continue;
+    const price=String(Math.round(gprice(pid)));
+    for(const y of [.66,1.16]){boxG(a,p.x,y-.005,p.z+.285,.5,.13,.02,0,[1,.86,.2]);
+      glyphs(price,.018,(dx,dy)=>boxG(a,p.x+dx,y-.041+dy,p.z+.298,.017,.017,.004,0,[.05,.05,.08]))}
+    const qty=G.shelf[pid]||0;if(qty<=0)continue;
+    const n=clamp(Math.ceil(qty/cap*15),1,15),v=prodVis(pid);
+    for(let i=0;i<n;i++){
+      const lvl=Math.floor(i/5),col=i%5;
+      const jx=((pid*7+i*13)%10-5)*.006,x=p.x+(col-2)*.29+jx,y0=[.18,.68,1.18][lvl];
+      if(v.t==='cyl'){cylG(a,x,y0+v.h/2,p.z+.04,v.w/2,v.h,v.w/2,v.col,10);
+        cylG(a,x,y0+v.h*.45,p.z+.04,v.w/2+.004,v.h*.3,v.w/2+.004,[.96,.95,.9],10);
+        const cap_=v.h>.2;cylG(a,x,y0+v.h+(cap_?.025:.008),p.z+.04,cap_?.025:v.w/2,cap_?.05:.016,cap_?.025:v.w/2,cap_?v.col2:[.75,.77,.8],10)}
+      else if(v.t==='sph')sphG(a,x,y0+v.h/2,p.z+.04,v.w/2,v.h/2,v.w/2,v.col,5,8);
+      else{boxG(a,x,y0+v.h/2,p.z+.04,v.w,v.h,v.d,0,v.col);
+        boxG(a,x,y0+v.h*.5,p.z+.04+v.d/2,v.w*.8,v.h*.34,.006,0,[.97,.96,.92]);boxG(a,x,y0+v.h*.5,p.z+.045+v.d/2,v.w*.55,v.h*.08,.004,0,v.col2)}}}
+  /* كراتين المخزن على المنصّة */
+  boxG(a,9.1,.08,-5.8,2.8,.16,3.6,0,[.58,.42,.26]);
+  let stockUnits=0;for(const k in G.stock)stockUnits+=G.stock[k];
+  const nb=Math.min(30,Math.ceil(stockUnits/12));
+  for(let i=0;i<nb;i++){const col=i%4,row=Math.floor(i/4)%3,lay=Math.floor(i/12);
+    const x=8.0+col*.7,z=-7.1+row*1.15,y=.16+lay*.5+.25;
+    boxG(a,x,y,z,.6,.5,.9,((i*37)%7-3)*.02,[.78,.6,.38]);boxG(a,x,y+.255,z,.12,.01,.92,((i*37)%7-3)*.02,[.9,.82,.6])}
+  return a}
+
+/* ================= الإضاءة حسب وقت اليوم ================= */
+function setLightT(t){ // 0 صباح، .5 ظهر، 1 مساء
+  const lerp=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+  const A=[[.78,.7,.55],[.9,.86,.78],[.95,.6,.4]],AM=[[.6,.66,.8],[.66,.7,.8],[.58,.55,.68]],F=[[.78,.87,.97],[.72,.86,.98],[.96,.74,.58]],D=[[.7,.55,.4],[.35,.9,.35],[-.75,.55,.45]];
+  const k=t<.5?t*2:(t-.5)*2,i=t<.5?0:1;
+  LIGHT.sunCol=lerp(A[i],A[i+1],k);LIGHT.amb=lerp(AM[i],AM[i+1],k);LIGHT.fog=lerp(F[i],F[i+1],k);LIGHT.sunDir=lerp(D[i],D[i+1],k)}
+/* ================= بيانات اللعبة ================= */
+const GP=[];CATALOG.forEach((g,ci)=>g.items.forEach(it=>{let h=0;for(const c of it.name)h=(h*31+c.charCodeAt(0))>>>0;const w=[1,.8,.7,1.1,1.2,.8,1.3,.6,.5,.6,.4,.4,.3][ci]||.5;GP.push({i:GP.length,name:it.name,cat:g.cat,ci,price:it.price,cost:it.cost,unit:it.unit,pop:w*(.5+(h%100)/100)})}));
+const GSTAFF={
+  restocker:{t:'عامل مخزن',wage:600,fee:1500,d:'يشتري النواقص من المورد في بداية كل يوم'},
+  cashier:{t:'كاشير',wage:2200,fee:3000,d:'يخدم الزبون الأول في الطابور تلقائياً. كل كاشير إضافي أسرع'},
+  cleaner:{t:'عامل نظافة',wage:1800,fee:2000,d:'يمسح البقع عن الأرض طوال اليوم'},
+  stocker:{t:'مساعد رفوف',wage:2200,fee:2500,d:'يملأ الرفوف من المخزن ويزيد سعتها +10'}
+};
+const GNAMES=['سمير','ياسمين','كريم','نادية','يوسف','أمينة','رياض','سارة','بلال','هدى','إسلام','ليلى','وليد','مريم','فاروق','سلمى'];
+const GCUST=['الحاجة فاطمة','عمي صالح','السيدة نورة','الأستاذ مراد','خالتي زهرة','الشاب أنيس','السيدة سعاد','الحاج بشير','الآنسة إيمان','السيد توفيق','عمّ لخضر','أم أمين'];
+const GEVENTS=[
+  {k:'ramadan',t:'موسم رمضان: إقبال أكبر على المواد الغذائية',cust:1.35},
+  {k:'heat',t:'موجة حر: المشروبات تُباع أكثر',cust:1.12,cat:4},
+  {k:'strike',t:'إضراب الموردين: أسعار الجملة أعلى بـ 20%',cost:1.2},
+  {k:'rival',t:'حملة تخفيضات عند منافس: زبائن أقل اليوم',cust:.78},
+  {k:'inspect',t:'تفتيش صحي اليوم: النظافة مهمة'}];
+const GLV=n=>300*(n-1)*(n-1);
+const GUNLOCK=[1,2,2,1,1,2,3,4,4,3,4,5,5];
+const UPGRADES={
+  ac:{t:'مكيّف هواء',cost:25000,d:'زبائن أكثر بنسبة 6%'},
+  neon:{t:'لافتة نيون',cost:12000,d:'زبائن أكثر بنسبة 10%'},
+  cam:{t:'كاميرات مراقبة',cost:18000,d:'تكشف نصف اللصوص وتعيد البضاعة'},
+  cart:{t:'عربات تسوق',cost:9000,d:'الزبائن يشترون غرضاً إضافياً أحياناً'},
+  mop:{t:'ممسحة كهربائية',cost:14000,d:'الأوساخ تتراكم أبطأ بـ 40%'}
+};
+const MPOOL=[
+  {id:'serve',minL:1,n:L=>6+L*2,t:n=>`اخدم ${n} زبوناً`,test:(D,n)=>D.served>=n,prog:(D,n)=>`${D.served}/${n}`,rw:n=>({cash:n*150,xp:n*12})},
+  {id:'sales',minL:1,n:L=>3500+L*1500,t:n=>`اجمع ${gm(n)} من المبيعات`,test:(D,n)=>D.sales>=n,prog:(D,n)=>`${gm(D.sales)}`,rw:n=>({cash:Math.round(n*.1),xp:Math.round(n/40)})},
+  {id:'zero',minL:2,n:()=>6,t:()=>'لا يضيع أي طلب (مع خدمة 6 زبائن على الأقل)',test:D=>D.lost===0&&D.served>=6,prog:D=>`ضاع ${D.lost}`,rw:()=>({cash:2000,xp:120})},
+  {id:'perfect',minL:1,n:()=>3,t:n=>`احسب ${n} فواتير يدوياً دون أي خطأ`,test:(D,n)=>D.perfect>=n,prog:(D,n)=>`${D.perfect}/${n}`,rw:()=>({cash:1500,xp:100})},
+  {id:'thief',minL:2,n:()=>1,t:()=>'أمسك لصاً بنفسك',test:D=>D.caught>=1,prog:D=>`${D.caught}/1`,rw:()=>({cash:2500,xp:150})},
+  {id:'clean',minL:1,n:()=>25,t:()=>'أنهِ اليوم والأوساخ أقل من 25%',test:()=>G.dirt<25,prog:()=>`${Math.round(G.dirt)}%`,rw:()=>({cash:1200,xp:80})}
+];
+
+/* ================= الحالة ================= */
+let G=null;
+const SAVEKEY='nach3d.save.v1';
+let cloudUser=null,cloudClient=null,cloudBusy=false;
+const CLOUD_URL='https://ywzsabnspumewhlhkbbt.supabase.co';
+const CLOUD_KEY='sb_publishable_T5vtloDnmmDDLhofKArIfQ_Qp-s-PFS';
+const ST={phase:'boot',t:0,dur:110,spawn:[],custs:[],Q:[],stains:[],staff:[],speed:1,paused:false,live:false,dirty:true,zone:null,lastHud:0,thiefOn:false,D:null,cid:0};
+const P={x:-1,z:4.6,ry:Math.PI,ph:0,moving:false,look:{shirt:[.96,.97,1],pants:[.22,.25,.35],hair:[.12,.28,.7],skin:[.88,.7,.54],apron:[.2,.42,.9],cap:1}};
+const INPUT={jx:0,jy:0,keys:{}};
+
+const glevel=()=>{let n=1;while(G.xp>=GLV(n+1))n++;return n};
+const shelfCap=()=>12+6*(G.shelfLv||0)+10*G.staff.filter(s=>s.role==='stocker').length;
+const gprice=i=>G.prices[i]||GP[i].price;
+const gcount=r=>G.staff.filter(s=>s.role===r).length;
+const gstock=()=>Object.values(G.stock).reduce((t,q)=>t+q,0);
+const gshelf=()=>Object.values(G.shelf).reduce((t,q)=>t+q,0);
+const gunits=()=>gstock()+gshelf();
+const gworth=()=>G.cash+Object.entries(G.stock).reduce((t,[i,q])=>t+q*GP[i].cost,0)+Object.entries(G.shelf).reduce((t,[i,q])=>t+q*GP[i].cost,0);
+const grng=s=>()=>((s=(s*16807)%2147483647)/2147483647);
+const curEv=()=>GEVENTS.find(e=>e.k===G.ev)||{};
+const gwh=i=>{const r=grng(G.day*7919+i*131+G.seed)();const ev=curEv();return Math.max(1,Math.round(GP[i].cost*(.9+r*.2)*(ev.cost||1)))};
+const gevent=()=>{G.ev=Math.random()<.35?pick(GEVENTS).k:null};
+const markDirty=()=>{ST.dirty=true};
+
+function gnew(){
+  const g={v:1,cash:60000,day:1,rep:30,dirt:10,xp:0,cap:300,shelfLv:0,stock:{},shelf:{},slots:Array(NSLOT).fill(-1),prices:{},staff:[],log:[],ev:null,served:0,
+    seed:Math.floor(Math.random()*1e6),up:{},missions:[],quick:false,vib:true,best:0};
+  G=g;
+  const starter=GP.filter(p=>GUNLOCK[p.ci]<=1).sort((a,b)=>b.pop-a.pop).slice(0,9);
+  const SS=[0,1,2,6,7,8,12,13,14];starter.forEach((p,k)=>{g.slots[SS[k]]=p.i;g.shelf[p.i]=10;g.stock[p.i]=14});
+  gevent();genMissions();return g}
+function gsave(){if(G&&ST.phase!=='open'){ls.set(SAVEKEY,G);if(cloudUser)cloudSave().catch(e=>cloudStatus('تعذرت المزامنة: '+(e.message||'خطأ')))}}
+function gload(){const g=ls.get(SAVEKEY);if(!g||!Array.isArray(g.slots)||g.slots.length!==NSLOT||typeof g.cash!=='number')return false;
+  g.up=g.up||{};g.shelf=g.shelf||{};g.stock=g.stock||{};g.missions=g.missions||[];g.staff=g.staff||[];g.log=g.log||[];g.prices=g.prices||{};
+  G=g;if(!G.missions.length)genMissions();return true}
+function vib(ms){try{if(G&&G.vib!==false&&navigator.vibrate)navigator.vibrate(ms)}catch{}}
+
+function gxp(n){const a=glevel();G.xp+=Math.round(n);const b=glevel();if(b>a){SFX.play('level');vib([40,40,80]);toast(`ارتقيت إلى المستوى ${b}! أقسام ومهام جديدة`,'good')}}
+function genMissions(){
+  const L=glevel();const el=MPOOL.filter(m=>m.minL<=L).sort(()=>Math.random()-.5).slice(0,3);
+  G.missions=el.map(m=>({id:m.id,n:m.n(L),done:false}))}
+function slotOf(pid){return G.slots.indexOf(pid)}
+function ensureSlot(pid){if(slotOf(pid)>=0)return true;const f=G.slots.indexOf(-1);if(f<0)return false;G.slots[f]=pid;markDirty();return true}
+function fillShelf(pid){const cap=shelfCap();const need=Math.max(0,cap-(G.shelf[pid]||0)),have=G.stock[pid]||0,m=Math.min(need,have);
+  if(m>0){G.shelf[pid]=(G.shelf[pid]||0)+m;G.stock[pid]=have-m;if(!G.stock[pid])delete G.stock[pid];markDirty()}return m}
+function fillAll(){let t=0;G.slots.forEach(p=>{if(p>=0)t+=fillShelf(p)});return t}
+function clearSlot(s){const pid=G.slots[s];if(pid<0)return;const q=G.shelf[pid]||0;if(q){G.stock[pid]=(G.stock[pid]||0)+q}delete G.shelf[pid];G.slots[s]=-1;markDirty()}
+
+/* ================= الأشخاص ================= */
+const SKINS=[[.93,.76,.62],[.85,.66,.5],[.7,.5,.36],[.58,.4,.28]];
+const SHIRTS=[[.88,.45,.36],[.24,.52,.84],[.5,.7,.6],[.95,.8,.45],[.6,.45,.8],[.91,.64,.23],[.82,.35,.55],[.35,.65,.7],[.78,.78,.8]];
+function mkLook(){
+  const hij=Math.random()<.32;
+  return{shirt:pick(SHIRTS),pants:pick([[.2,.22,.3],[.28,.3,.4],[.35,.28,.22],[.15,.17,.22]]),hair:pick([[.12,.09,.07],[.25,.17,.1],[.4,.3,.2],[.1,.1,.12]]),skin:pick(SKINS),hijab:hij?pick([[.9,.9,.92],[.55,.35,.6],[.2,.45,.5],[.85,.6,.65],[.3,.3,.35]]):null}}
+function drawPerson(p,L){
+  const R_=R.part;const sw=p.moving?Math.sin(p.ph)*.8:0,bob=p.moving?Math.abs(Math.cos(p.ph))*.035:0;
+  R_('cyl',p.x,.015,p.z,0,0,0,0,0,0,0,0,.8,.02,.8,[0,0,0],.28);
+  R_('box',p.x,.5+bob,p.z,p.ry,-.1,0,0,sw,0,-.25,0,.15,.5,.17,L.pants);
+  R_('box',p.x,.5+bob,p.z,p.ry,.1,0,0,-sw,0,-.25,0,.15,.5,.17,L.pants);
+  R_('box',p.x,.84+bob,p.z,p.ry,0,0,0,0,0,0,0,.44,.62,.27,L.shirt);
+  if(L.apron)R_('box',p.x,.78+bob,p.z,p.ry,0,0,.14,0,0,0,0,.34,.5,.03,L.apron);
+  R_('box',p.x,1.1+bob,p.z,p.ry,-.28,0,0,-sw*.9,0,-.22,0,.1,.46,.12,L.shirt);
+  R_('box',p.x,1.1+bob,p.z,p.ry,.28,0,0,sw*.9,0,-.22,0,.1,.46,.12,L.shirt);
+  R_('sph',p.x,1.33+bob,p.z,p.ry,0,0,0,0,0,0,0,.4,.42,.38,L.skin);
+  if(L.hijab){R_('sph',p.x,1.34+bob,p.z,p.ry,0,0,-.03,0,0,0,0,.47,.5,.46,L.hijab);R_('sph',p.x,1.31+bob,p.z,p.ry,0,0,.09,0,0,0,0,.33,.36,.28,L.skin)}
+  else{R_('box',p.x,1.5+bob,p.z,p.ry,0,0,-.02,0,0,0,0,.36,.12,.36,L.hair);if(L.cap)R_('box',p.x,1.47+bob,p.z,p.ry,0,0,.2,0,0,0,0,.3,.03,.14,L.hair)}
+  if(p.carry)R_('box',p.x,.7+bob,p.z,p.ry,.36,0,.12,0,0,0,0,.22,.24,.14,[.8,.62,.38]);
+  if(p.crate)R_('box',p.x,1.0+bob,p.z,p.ry,0,0,.3,0,0,0,0,.46,.3,.3,[.78,.6,.38]);
+  if(p.mop){R_('cyl',p.x,.8+bob,p.z,p.ry,.4,0,.25,0,0,0,0,.04,1.6,.04,[.6,.45,.3]);R_('box',p.x,.05,p.z,p.ry,.4,0,.25,0,0,0,0,.34,.05,.14,[.9,.9,.9])}}
+
+/* ================= الاتجاه والحركة ================= */
+const turn=(a,b,k)=>{let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return a+d*Math.min(1,k)};
+function moveAlong(c,dt,speed){
+  const tg=c.path[0];if(!tg){c.moving=false;return}
+  const dx=tg.x-c.x,dz=tg.z-c.z,d=Math.hypot(dx,dz),st=speed*dt;
+  if(d<=st){c.x=tg.x;c.z=tg.z;c.path.shift();if(!c.path.length)c.moving=false;return}
+  c.x+=dx/d*st;c.z+=dz/d*st;c.ry=turn(c.ry,Math.atan2(dx,dz),dt*12);c.ph+=dt*speed*3.4;c.moving=true}
+function goTo(c,tx,tz,fn,state='walk'){c.path=route(c.x,c.z,tx,tz);c.arrive=fn||null;c.state=state}
+
+/* ================= الزبائن ================= */
+function startDay(){
+  if(ST.phase!=='prep')return;
+  if(gshelf()<=0){toast('الرفوف فارغة. اشترِ بضاعة من المورد واملأ الرفوف أولاً',true);return}
+  const ev=curEv();let restockNote='';
+  if(gcount('restocker')>0){let spent=0,added=0,kinds=0;const budget=Math.max(0,G.cash*.5),cap=shelfCap();
+    const low=G.slots.filter(p=>p>=0&&(G.stock[p]||0)+(G.shelf[p]||0)<8).sort((a,b)=>GP[b].pop-GP[a].pop);
+    for(const i of low){const room=G.cap-gunits();if(room<=0)break;const c=gwh(i);const q=Math.min(15-((G.stock[i]||0)+(G.shelf[i]||0)),room,Math.floor((budget-spent)/c));if(q<=0)continue;spent+=q*c;G.stock[i]=(G.stock[i]||0)+q;added+=q;kinds++}
+    if(spent>0){G.cash-=spent;fillAll();restockNote=`عامل المخزن اشترى ${kinds} صنفاً (${added} وحدة) بـ ${gm(spent)}`}else restockNote='عامل المخزن لم يجد ما يشتريه'}
+  const L=glevel();
+  const want=Math.round((8+G.rep*.5)*(ev.cust||1)*(G.dirt>85?.75:1)*(1+.06*(G.up.ac?1:0)+.1*(G.up.neon?1:0))*(.85+Math.random()*.3));
+  const n=clamp(want,4,40);
+  ST.D={sales:0,cogs:0,served:0,lost:0,empty:0,pricey:0,sat:0,tips:0,caught:0,stolen:0,perfect:0,angry:0,want:n,restockNote,thieves:0};
+  ST.spawn=[];
+  for(let i=0;i<n;i++)ST.spawn.push({t:2+i/n*(ST.dur-14)+rnd(-1.5,1.5),kind:'n'});
+  if(L>=2){const pt=G.up.cam?.04:.08;for(let i=0;i<n;i++)if(Math.random()<pt)ST.spawn[i].kind='t'}
+  ST.spawn.sort((a,b)=>a.t-b.t);
+  ST.t=0;ST.phase='open';ST.custs=[];ST.Q=[];ST.thiefOn=false;
+  setLightT(0);SFX.play('bell');vib(30);
+  toast(`فُتح المحل: اليوم ${G.day} • ${n} زبوناً متوقعاً`,'good');
+  if(restockNote)toast(restockNote,'good');
+  rebuildStaff();hudNow()}
+
+function wantedPids(){
+  const cat=curEv().cat,pids=G.slots.filter(p=>p>=0);if(!pids.length)return[];
+  const n=1+Math.floor(Math.random()*4)+(G.up.cart&&Math.random()<.4?1:0);const out=[];
+  const wt=p=>GP[p].pop*(cat!=null&&GP[p].ci===cat?2:1)*(1+Math.min(2,(G.shelf[p]||0)/10));
+  for(let k=0;k<n;k++){const tot=pids.reduce((t,p)=>t+wt(p),0);let r=Math.random()*tot,ch=pids[0];for(const p of pids){r-=wt(p);if(r<=0){ch=p;break}}out.push(ch)}
+  return out}
+
+function spawnCust(kind){
+  const c={id:++ST.cid,kind:kind==='t'?'thief':'n',name:pick(GCUST),x:DOOR.x+rnd(-.4,.4),z:9.6,ry:Math.PI,ph:rnd(0,6),moving:false,speed:rnd(2.1,2.9),look:mkLook(),
+    path:[],arrive:null,state:'idle',steps:[],stepI:0,basket:[],wait:0,pat:0,patMax:0,ready:false,qi:-1,errs:0,busy:false,autoT:0,got:0,wanted:0,dead:false,angry:false,bub:null,loot:null};
+  const w=wantedPids();if(!w.length)return;
+  c.steps=c.kind==='thief'?[{pid:pick(w)}]:w.map(pid=>({pid}));c.wanted=c.steps.length;
+  c.patMax=c.pat=Math.max(30,58-glevel()*1.5);
+  ST.custs.push(c);ST.D.thieves+=c.kind==='thief'?1:0;
+  goTo(c,DOOR.x,DOOR.z,()=>custNext(c));SFX.play('key')}
+function custNext(c){
+  if(c.stepI>=c.steps.length)return finishShop(c);
+  const s=slotOf(c.steps[c.stepI].pid);if(s<0){c.stepI++;return custNext(c)}
+  const sp=standPos(s);goTo(c,sp.x,sp.z+rnd(-.1,.2),()=>{c.state='browse';c.wait=rnd(.7,1.4);c.ry=Math.PI})}
+function bubble(c,text,cls,life=1.5){c.bub={text,cls,t:life,el:c.bub?c.bub.el:null}}
+function doPick(c){
+  const st=c.steps[c.stepI++];const pid=st.pid,have=G.shelf[pid]||0,D=ST.D;
+  if(c.kind==='thief'){
+    let tp=pid;if(have<=0){tp=G.slots.find(p=>p>=0&&(G.shelf[p]||0)>0);if(tp==null){c.angry=true;return leaveStore(c)}}
+    G.shelf[tp]--;markDirty();c.loot={pid:tp,q:1};
+    if(G.up.cam&&Math.random()<.5){G.shelf[tp]++;c.loot=null;markDirty();toast('كاميرا المراقبة رصدت لصاً وأعادت البضاعة','good');SFX.play('caught');c.angry=true;return leaveStore(c)}
+    ST.thiefOn=true;SFX.play('alarm');vib([80,40,80]);toast('لص! أمسكه قبل أن يهرب','err');bubble(c,'!','thief',99);
+    c.state='flee';c.path=route(c.x,c.z,DOOR.x,DOOR.z).concat([{x:DOOR.x,z:9.8}]);c.speed=5.4;return}
+  const price=gprice(pid),ratio=price/GP[pid].price,pr=ratio<=1.1?1:ratio>=1.7?0:(1.7-ratio)/.6;
+  if(have<=0){D.lost++;D.empty++;bubble(c,'الرف فارغ','bad');SFX.play('error')}
+  else if(Math.random()>pr){D.lost++;D.pricey++;bubble(c,'غالٍ جداً','bad')}
+  else{const q=GP[pid].unit==='kg'?1:1+Math.floor(Math.random()*2);const take=Math.min(q,have);G.shelf[pid]=have-take;if(!G.shelf[pid])G.shelf[pid]=0;
+    c.basket.push({pid,q:take,price});c.got++;markDirty();bubble(c,'✓','good',1)}
+  custNext(c)}
+function finishShop(c){
+  const sat=c.got>=Math.max(1,c.wanted*.6);c.sat=sat;
+  if(!c.basket.length){c.angry=true;G.rep=Math.max(0,G.rep-.22);return leaveStore(c)}
+  if(ST.Q.length>=QMAX){returnBasket(c);G.rep=Math.max(0,G.rep-.3);ST.D.angry++;bubble(c,'الطابور طويل','bad',2);c.angry=true;toast('زبون غادر لأن الطابور طويل',true);return leaveStore(c)}
+  c.state='qwalk';c.qi=-1;ST.Q.push(c)}
+function returnBasket(c){c.basket.forEach(b=>{G.shelf[b.pid]=(G.shelf[b.pid]||0)+b.q});c.basket=[];markDirty()}
+function leaveStore(c){
+  const Qi=ST.Q.indexOf(c);if(Qi>=0)ST.Q.splice(Qi,1);
+  c.ready=false;c.busy=false;c.state='leave';c.speed=c.speed>3.2?c.speed:rnd(2.4,3.1);
+  c.path=route(c.x,c.z,DOOR.x,DOOR.z).concat([{x:DOOR.x,z:9.8}]);
+  if(c.angry&&!c.leftNote){c.leftNote=1;if(c.bub?.cls!=='bad')bubble(c,'غاضب','bad',1.8)}}
+const basketTotal=c=>c.basket.reduce((t,b)=>t+b.q*b.price,0);
+
+function completeSale(c,o={}){
+  const D=ST.D,total=basketTotal(c);let tip=0;
+  if(!o.quick&&!o.auto&&c.errs===0&&c.pat>c.patMax*.5)tip=Math.round(total*.05);
+  G.cash+=total+tip;D.sales+=total;D.tips+=tip;D.served++;if(c.sat)D.sat++;
+  c.basket.forEach(b=>{D.cogs+=b.q*GP[b.pid].cost});
+  G.rep=clamp(G.rep+(c.sat?.18:-.22)+(o.auto?0:.12),0,100);
+  addDirt(.9);G.served++;
+  const pts=o.quick||o.auto?10+total/300:Math.round(25+Math.min(25,c.pat*.5)-c.errs*10);
+  gxp(Math.max(10,pts));if(!o.quick&&!o.auto&&c.errs===0){D.perfect++}
+  flPop('+'+Math.round(total+tip)+' دج','good',c.x,2.2,c.z,1.5);SFX.play('register');vib(25);
+  const i=ST.Q.indexOf(c);if(i>=0)ST.Q.splice(i,1);c.ready=false;c.busy=false;c.angry=false;bubble(c,'شكراً','good',1.4);leaveStore(c)}
+
+function addDirt(v){G.dirt=clamp(G.dirt+v*(G.up.mop?.6:1),0,100);syncStains()}
+function syncStains(){
+  const target=clamp(Math.round(G.dirt/6),0,16);
+  while(ST.stains.length<target){const row=Math.floor(Math.random()*4);ST.stains.push({x:rnd(-6,3.8),z:standPos(row*6).z+rnd(-.6,.6),r:rnd(.22,.42),t:Math.random()})}
+  while(ST.stains.length>target)ST.stains.shift()}
+function cleanStain(st){const i=ST.stains.indexOf(st);if(i<0)return;ST.stains.splice(i,1);G.dirt=Math.max(0,G.dirt-6);SFX.play('wipe');gxp(2)}
+
+/* ================= الموظفون الظاهرون ================= */
+function rebuildStaff(){
+  const old=ST.staff;ST.staff=[];
+  const mk=(role,x,z,extra={})=>({role,x,z,ry:Math.PI,ph:0,moving:false,path:[],arrive:null,state:'idle',wait:rnd(0,2),target:null,home:{x,z},...extra});
+  const nc=Math.min(2,gcount('cashier'));
+  for(let i=0;i<nc;i++)ST.staff.push(mk('cashier',8.4,i?3.0:.7,{ry:-Math.PI/2,look:{shirt:[.2,.42,.88],pants:[.2,.22,.3],hair:[.15,.1,.08],skin:[.85,.66,.5],apron:[.96,.96,.98],hijab:i?[.55,.35,.6]:null}}));
+  for(let i=0;i<gcount('cleaner');i++)ST.staff.push(mk('cleaner',-7.8+i*1.2,3.6,{mop:1,look:{shirt:[.1,.62,.5],pants:[.2,.22,.3],hair:[.2,.15,.1],skin:[.8,.6,.45]}}));
+  for(let i=0;i<gcount('stocker');i++)ST.staff.push(mk('stocker',8.2-i*1.2,-1.4,{crate:1,look:{shirt:[.95,.52,.15],pants:[.2,.22,.3],hair:[.3,.2,.1],skin:[.88,.7,.54],hijab:i%2?[.3,.3,.35]:null}}))}
+
+function updStaff(dt){
+  if(ST.phase!=='open')return;
+  for(const s of ST.staff){
+    if(s.role==='cashier')continue;
+    if(s.state==='walk'){moveAlong(s,dt,2.6);if(!s.path.length){s.state='idle';const f=s.arrive;s.arrive=null;f&&f()}continue}
+    s.wait-=dt;if(s.wait>0)continue;
+    if(s.role==='cleaner'){
+      const st=ST.stains.filter(x=>!x.taken).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z))[0];
+      if(st){st.taken=1;s.path=route(s.x,s.z,st.x,st.z);s.state='walk';s.arrive=()=>{s.wait=1.6;st.taken=0;cleanStain(st)}}else s.wait=2}
+    else if(s.role==='stocker'){
+      const cap=shelfCap();let best=-1,bv=.6;
+      G.slots.forEach((p,i)=>{if(p<0||(G.stock[p]||0)<=0)return;const f=(G.shelf[p]||0)/cap;if(f<bv){bv=f;best=i}});
+      if(best>=0){const sp=standPos(best);s.path=route(s.x,s.z,sp.x+rnd(-.3,.3),sp.z+.3);s.state='walk';s.arrive=()=>{s.ry=Math.PI;const pid=G.slots[best];const m=Math.min(10,Math.max(0,cap-(G.shelf[pid]||0)),G.stock[pid]||0);
+        if(m>0){G.shelf[pid]=(G.shelf[pid]||0)+m;G.stock[pid]-=m;if(!G.stock[pid])delete G.stock[pid];markDirty();flPop('+'+m,'gold',sp.x,1.9,sp.z-1)}s.wait=2.2}}
+      else{if(Math.hypot(s.x-s.home.x,s.z-s.home.z)>.5){s.path=route(s.x,s.z,s.home.x,s.home.z);s.state='walk'}s.wait=3}}}}
+
+/* ================= تحديث الصفّ والزبائن ================= */
+function updCust(c,dt){
+  if(c.bub){c.bub.t-=dt;if(c.bub.t<=0){c.bub.el&&c.bub.el.remove();c.bub=null}}
+  switch(c.state){
+    case'walk':moveAlong(c,dt,c.speed);if(!c.path.length){const f=c.arrive;c.arrive=null;c.state='idle';f&&f()}break;
+    case'browse':c.moving=false;c.wait-=dt;if(c.wait<=0){c.state='idle';doPick(c)}break;
+    case'qwalk':moveAlong(c,dt,c.speed);if(!c.path.length){c.state='qwait';c.ry=-Math.PI/2}break;
+    case'qwait':c.moving=false;break;
+    case'flee':moveAlong(c,dt,c.speed);
+      if(Math.hypot(c.x-P.x,c.z-P.z)<1){caughtThief(c)}
+      else if(!c.path.length){ST.D.stolen++;if(c.loot){G.cash-=0;ST.D.lostGoods=(ST.D.lostGoods||0)+GP[c.loot.pid].cost}toast('اللص هرب بالبضاعة',true);SFX.play('error');c.dead=true;ST.thiefOn=ST.custs.some(x=>x.kind==='thief'&&x.state==='flee'&&!x.dead&&x!==c)}
+      break;
+    case'leave':moveAlong(c,dt,c.speed);if(!c.path.length)c.dead=true;break}
+}
+function caughtThief(c){
+  if(c.loot){G.shelf[c.loot.pid]=(G.shelf[c.loot.pid]||0)+1;markDirty()}
+  c.loot=null;ST.D.caught++;G.cash+=500;gxp(80);G.rep=Math.min(100,G.rep+1);
+  SFX.play('caught');vib([60,30,60]);toast('أمسكت اللص! مكافأة 500 دج','good');flPop('+500 دج','gold',c.x,2.2,c.z,1.6);
+  if(c.bub?.el)c.bub.el.remove();c.bub=null;c.angry=true;c.speed=3;c.state='leave';c.path=route(c.x,c.z,DOOR.x,DOOR.z).concat([{x:DOOR.x,z:9.8}]);
+  ST.thiefOn=ST.custs.some(x=>x.kind==='thief'&&x.state==='flee'&&x!==c)}
+function updQueue(dt){
+  const Q=ST.Q,cash=G.staff.filter(s=>s.role==='cashier').length;
+  for(let i=0;i<Q.length;i++){const c=Q[i];
+    if(c.qi!==i){c.qi=i;const q=qPos(i);c.path=route(c.x,c.z,q.x,q.z);if(c.state!=='qwalk'&&c.state!=='qwait'){c.state='qwalk'}else c.state='qwalk'}
+    if(c.state==='qwait'&&i===0&&!c.ready){c.ready=true;c.readyAt=ST.t}
+    if(!c.busy)c.pat-=dt;
+    if(c.pat<=0){abandon(c);i--;continue}
+    if(i===0&&c.ready&&!c.busy&&cash>0){c.autoT+=dt;const iv=7/(1+.9*(cash-1));if(c.autoT>=iv)completeSale(c,{auto:true})}}}
+function abandon(c){
+  returnBasket(c);G.rep=Math.max(0,G.rep-1);ST.D.lost+=1;ST.D.angry++;c.angry=true;bubble(c,'سئمت الانتظار','bad',2);
+  toast(`غادر ${c.name} غاضباً من الانتظار (−1 سمعة)`,true);SFX.play('error');vib(60);
+  if(c.busy&&UI.cashierFor===c)closeSheet();leaveStore(c)}
+
+/* ================= الحلقة الرئيسية ================= */
+function updatePlayer(dt){
+  let jx=INPUT.jx,jy=INPUT.jy;const k=INPUT.keys;
+  if(k.ArrowLeft||k.a)jx-=1;if(k.ArrowRight||k.d)jx+=1;if(k.ArrowUp||k.w)jy-=1;if(k.ArrowDown||k.s)jy+=1;
+  const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}
+  const mag=Math.min(1,m);
+  if(mag>.08){
+    const fx=-Math.sin(CAM.yaw),fz=-Math.cos(CAM.yaw),rx=Math.cos(CAM.yaw),rz=-Math.sin(CAM.yaw);
+    const mx=rx*jx+fx*-jy,mz=rz*jx+fz*-jy,sp=4.6*Math.min(1,mag*1.15);
+    P.x+=mx*sp*dt;P.z+=mz*sp*dt;collide(P,.38);
+    P.ry=turn(P.ry,Math.atan2(mx,mz),dt*14);P.ph+=dt*sp*2.2;P.moving=true}else P.moving=false;
+  for(const st of ST.stains.slice())if(Math.hypot(st.x-P.x,st.z-P.z)<.75&&!st.taken)cleanStain(st)}
+
+function nearestZone(){
+  let best=null,bs=1e9;
+  for(const z of ZONES){const d=Math.hypot(z.x-P.x,z.z-P.z);if(d>z.r)continue;const sc=d/z.r;if(sc<bs){bs=sc;best=z}}
+  return best}
+
+function stepGame(dt){
+  const S=ST;
+  if(S.phase==='open'){
+    S.t+=dt;setLightT(clamp(S.t/S.dur,0,1));
+    while(S.spawn.length&&S.spawn[0].t<=S.t){const s=S.spawn.shift();spawnCust(s.kind)}
+    updQueue(dt);
+    for(const c of S.custs)updCust(c,dt);
+    for(let i=S.custs.length-1;i>=0;i--){const c=S.custs[i];if(c.dead){if(c.bub?.el)c.bub.el.remove();const q=S.Q.indexOf(c);if(q>=0)S.Q.splice(q,1);S.custs.splice(i,1)}}
+    updStaff(dt);
+    if(S.t>S.dur+70&&S.custs.length){S.custs.forEach(c=>{if(c.state!=='leave'&&c.state!=='flee'){returnBasket(c);c.angry=true;leaveStore(c)}})}
+    if(!S.spawn.length&&!S.custs.length&&S.t>5)endDay()}
+  updatePlayer(dt);
+  if(S.phase!=='open')updStaffIdle(dt);
+  S.zone=nearestZone();
+}
+function updStaffIdle(dt){for(const s of ST.staff){if(s.state==='walk'){moveAlong(s,dt,2.6);if(!s.path.length){s.state='idle'}}}}
+
+function endDay(){
+  const S=ST,D=S.D,ev=curEv();S.phase='summary';S.thiefOn=false;
+  const wages=G.staff.reduce((t,s)=>t+GSTAFF[s.role].wage,0),rent=2000,costs=wages+rent;
+  const lostGoods=D.lostGoods||0;
+  let note='';
+  if(G.dirt>60)G.rep=Math.max(0,G.rep-1.5);
+  if(ev.k==='inspect'){if(G.dirt>50){G.cash-=3000;note='غرامة تفتيش 3,000 دج';G.rep=Math.max(0,G.rep-3)}else{G.rep=Math.min(100,G.rep+3);note='نظافتك أعجبت المفتش (+3 سمعة)'}}
+  G.cash-=costs;const profit=D.sales-D.cogs-costs-lostGoods-(note.includes('غرامة')?3000:0);
+  const L=glevel();gxp(D.sales/100);
+  const mres=G.missions.map(m=>{const def=MPOOL.find(x=>x.id===m.id);const ok=def.test(D,m.n);const rw=def.rw(m.n);if(ok){G.cash+=rw.cash||0;gxp(rw.xp||0)}return{def,m,ok,rw}});
+  G.log.unshift({day:G.day,served:D.served,sales:D.sales,costs:costs+lostGoods,lost:D.lost,profit,note});G.log=G.log.slice(0,30);
+  G.best=Math.max(G.best||0,Math.round(gworth()));
+  const summary={day:G.day,profit,D:{...D},costs,wages,rent,note,mres,lostGoods};
+  G.day++;gevent();genMissions();syncStains();
+  ST.cashLeft=G.cash;gsave();
+  SFX.play('ok');
+  UI.summary(summary);
+  ST.custs=[];ST.Q=[];
+}
+function toPrep(){ST.phase='prep';ST.t=0;setLightT(0);rebuildStaff();gsave();hudNow()}
+/* ================= واجهة اللعبة ================= */
+const UI={sheetOpen:false,live:false,onClose:null,noClose:false,cashierFor:null};
+const thumb=(pid,sm)=>`<div class="th ${sm?'sm':''}">${artSvg(GP[pid].name,GP[pid].cat)}</div>`;
+
+function toast(msg,kind){
+  const w=$('#toasts');const t=document.createElement('div');
+  t.className='toast'+(kind===true||kind==='err'?' err':kind==='good'?' good':'');t.textContent=msg;w.append(t);
+  while(w.children.length>3)w.firstChild.remove();
+  setTimeout(()=>t.remove(),kind===true||kind==='err'?4200:2600);
+  if(kind===true||kind==='err')SFX.play('error')}
+
+/* ---------- تسميات عائمة في العالم ---------- */
+const LBL={map:new Map(),used:new Set(),host:null,tmp:[0,0,0],
+  begin(){this.used.clear()},
+  put(key,cls,html,x,y,z,w=0){
+    const p=project(x,y,z,this.tmp);if(p[2]<=0)return;
+    let o=this.map.get(key);
+    if(!o){const el=document.createElement('div');this.host.append(el);o={el,cls:'',html:''};this.map.set(key,o)}
+    if(o.cls!==cls){o.el.className='fl '+cls;o.cls=cls}
+    if(o.html!==html){o.el.innerHTML=html;o.html=html}
+    if(w&&o.w!==w){o.el.style.width=w+'px';o.w=w}
+    o.el.style.transform=`translate3d(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px,0) translate(-50%,-100%)`;
+    o.el.style.opacity=1;this.used.add(key)},
+  end(){for(const[k,o]of this.map){if(!this.used.has(k)){o.el.remove();this.map.delete(k)}}}};
+const POPS=[];let popId=0;
+function flPop(text,cls,x,y,z,life=1.4){POPS.push({id:++popId,text,cls,x,y,z,t:0,life})}
+
+/* ---------- نوافذ سفلية ---------- */
+function openSheet(o){
+  const sh=$('#sheet');
+  sh.innerHTML=`<div class="sh ${o.compact?'compact':''} ${o.tall?'tall':''}" role="dialog" aria-modal="true"><header><h2>${esc(o.title)}</h2>${o.noClose?'':'<button class="btn ghost icon sm" data-x aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}</header><div class="bd">${o.html||''}</div>${o.footer?`<footer>${o.footer}</footer>`:''}</div>`;
+  sh.classList.add('on');UI.sheetOpen=true;UI.live=!!o.live;UI.onClose=o.onClose||null;UI.noClose=!!o.noClose;
+  sh.onclick=e=>{if(e.target.closest('[data-x]')||(e.target===sh&&!UI.noClose))closeSheet()};
+  INPUT.jx=INPUT.jy=0;
+  return{sh,bd:$('.bd',sh),ft:$('footer',sh)}}
+function closeSheet(){ST.dirty=true;
+  const sh=$('#sheet'),f=UI.onClose;UI.onClose=null;sh.classList.remove('on');sh.innerHTML='';UI.sheetOpen=false;UI.live=false;UI.cashierFor=null;UI.noClose=false;sh.onclick=null;
+  if(f)f();hudNow();gsave()}
+const money=n=>`<span class="num">${gm(n)}</span>`;
+
+/* ---------- المورد ---------- */
+function openSupplier(){
+  let cat=-1,term='';
+  const{bd}=openSheet({title:'المورد: طلبية بالجملة',html:`<div id="sp-top"></div><div class="stack"><input class="in" id="sq" placeholder="ابحث في كتالوج الموردين" autocomplete="off"><div class="tabs" id="sc"><button class="tab on" data-c="-1">الكل</button>${CATALOG.map((g,i)=>`<button class="tab" data-c="${i}">${esc(g.cat)}</button>`).join('')}</div><div id="sl"></div></div>`});
+  const top=()=>{$('#sp-top').innerHTML=`<div class="rw" style="justify-content:space-between;margin-bottom:10px"><b class="num">${gm(G.cash)}</b><span class="hint">المخزون الكلي <b class="num">${gunits()}/${G.cap}</b> • رفوف حرة ${G.slots.filter(s=>s<0).length}</span><button class="btn sm gold" id="sfill">أكمل نواقص رفوفي</button></div>`};
+  const list=()=>{const t=term.toLowerCase();const a=GP.filter(p=>(cat<0||p.ci===cat)&&(!t||p.name.toLowerCase().includes(t))).slice(0,60);
+    $('#sl').innerHTML=a.map(p=>{const lock=GUNLOCK[p.ci]>glevel();
+      return`<div class="li ${lock?'lk':''}">${thumb(p.i)}<div class="t"><b>${esc(p.name)}</b><small class="num">${lock?'مقفل: يفتح في المستوى '+GUNLOCK[p.ci]:`جملة ${gm(gwh(p.i))} • بيع ${gm(gprice(p.i))} • لديك ${(G.stock[p.i]||0)+(G.shelf[p.i]||0)}`}</small></div><div class="b">${lock?'':[1,10,50].map(q=>`<button class="btn soft xs" data-b="${p.i}" data-q="${q}">+${q}</button>`).join('')}</div></div>`}).join('')||'<div class="empty">لا نتائج</div>'};
+  top();list();
+  $('#sq').oninput=e=>{term=e.target.value;list()};
+  $('#sc').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=+b.dataset.c;$$('#sc .tab').forEach(x=>x.classList.toggle('on',x===b));list();bd.scrollTop=0};
+  const buy=(i,q)=>{const c=gwh(i);
+    if(slotOf(i)<0&&G.slots.indexOf(-1)<0){toast('كل الرفوف مشغولة. أفرغ رفاً أولاً من الرف نفسه',true);return 0}
+    q=Math.min(q,G.cap-gunits(),Math.floor(G.cash/c));
+    if(q<=0){toast(G.cap-gunits()<=0?'المخزن ممتلئ. وسّعه من مكتب الإدارة':'النقد غير كافٍ',true);return 0}
+    G.cash-=q*c;G.stock[i]=(G.stock[i]||0)+q;ensureSlot(i);markDirty();return q};
+  $('#sl').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;if(GUNLOCK[GP[i].ci]>glevel())return;
+    const q=buy(i,+b.dataset.q);if(q){SFX.play('buy');vib(15);const sc=bd.scrollTop;top();list();bd.scrollTop=sc;toast(`اشتريت ${q} × ${GP[i].name}`)}};
+  $('#sp-top').onclick=e=>{if(!e.target.closest('#sfill'))return;let tot=0,spent=0;
+    for(const p of G.slots){if(p<0)continue;const need=Math.min(20,shelfCap()-((G.stock[p]||0)+(G.shelf[p]||0)));if(need<=0)continue;const c=gwh(p);const before=G.cash;const q=buy(p,need);tot+=q||0;spent+=before-G.cash}
+    if(tot){SFX.play('buy');toast(`اشتريت ${tot} وحدة بـ ${gm(spent)}`,'good')}else toast('لا نواقص تُشترى الآن');top();list()}}
+
+/* ---------- المخزن ---------- */
+function openStore(){
+  const{bd}=openSheet({title:'المخزن',html:'<div id="stb"></div>',footer:'<button class="btn" id="fa" style="flex:1">املأ كل الرفوف من المخزن</button>'});
+  const draw=()=>{const a=Object.keys(G.stock).map(Number).filter(i=>G.stock[i]>0);
+    $('#stb').innerHTML=`<div class="rw" style="justify-content:space-between;margin-bottom:6px"><span class="hint">إجمالي المخزون ${gunits()} من ${G.cap}</span><span class="hint">على الرفوف ${gshelf()}</span></div>`+
+    (a.length?a.map(i=>`<div class="li">${thumb(i,1)}<div class="t"><b>${esc(GP[i].name)}</b><small class="num">في المخزن ${G.stock[i]} • على الرف ${G.shelf[i]||0}${slotOf(i)<0?' • بلا رف':''}</small></div></div>`).join(''):'<div class="empty">المخزن فارغ. اطلب بضاعة من المورد.</div>')};
+  draw();
+  $('#fa').onclick=()=>{const n=fillAll();if(n){SFX.play('pop');toast(`نُقلت ${n} وحدة إلى الرفوف`,'good')}else toast('لا شيء ينقل إلى الرفوف');draw()}}
+
+/* ---------- الرف ---------- */
+function openShelf(s){
+  if(G.slots[s]<0)return openPicker(s);
+  const pid=G.slots[s];const{bd}=openSheet({title:'رف '+(s+1),html:'<div id="shb"></div>'});
+  const draw=()=>{
+    const p=GP[pid],pr=gprice(pid),m=(pr-p.cost)/pr*100,ratio=pr/p.price,cap=shelfCap();
+    $('#shb').innerHTML=`<div class="rw nw" style="margin-bottom:10px">${thumb(pid)}<div class="g1"><b>${esc(p.name)}</b><div class="hint">${esc(p.cat)}</div></div></div>
+    <div class="paper" style="margin-bottom:14px"><div class="tot"><span>على الرف</span><b class="num">${G.shelf[pid]||0} / ${cap}</b></div><div class="tot"><span>في المخزن</span><b class="num">${G.stock[pid]||0}</b></div><div class="tot"><span>سعر الجملة اليوم</span><b class="num">${gm(gwh(pid))}</b></div></div>
+    <div class="rw" style="justify-content:space-between;margin-bottom:6px"><b>سعر البيع</b><span class="pill ${m<5?'bad':'good'}">هامش ${Math.round(m)}%</span></div>
+    <div class="rw nw" style="margin-bottom:6px"><button class="btn soft icon" data-d="-.05">−5%</button><b class="num g1" style="text-align:center;font-size:20px">${gm(pr)}</b><button class="btn soft icon" data-d=".05">+5%</button></div>
+    <div class="hint" style="margin-bottom:12px">${ratio>1.35?'السعر مرتفع: أغلب الزبائن سيتركون هذا الغرض.':ratio>1.1?'سعر أعلى من السوق: بعض الزبائن يتجنبونه.':ratio<.95?'سعر منخفض: يشتريه الجميع لكن ربحك أقل.':'يقبله كل الزبائن. جرّب رفعه 5 إلى 10% لزيادة الربح.'} <button class="btn ghost xs" data-d="0">سعر السوق ${gm(p.price)}</button></div>
+    <div class="rw"><button class="btn gold" data-a="fill" style="flex:1">املأ الرف</button><button class="btn soft" data-a="all" style="flex:1">املأ كل الرفوف</button></div>
+    <div class="rw" style="margin-top:8px"><button class="btn ghost sm" data-a="swap" style="flex:1">غيّر المنتج</button><button class="btn ghost sm" data-a="clear" style="flex:1">أفرغ الرف</button></div>`};
+  draw();
+  bd.onclick=e=>{const d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
+    if(d){const v=+d.dataset.d;G.prices[pid]=v===0?GP[pid].price:Math.max(1,Math.round(gprice(pid)*(1+v)));SFX.play('key');draw();return}
+    if(!a)return;
+    if(a.dataset.a==='fill'){const m=fillShelf(pid);if(m){SFX.play('pop');vib(15);toast(`أضفت ${m} إلى الرف`)}else toast((G.stock[pid]||0)<=0?'لا بضاعة في المخزن. اطلب من المورد':'الرف ممتلئ',true);draw()}
+    if(a.dataset.a==='all'){const n=fillAll();SFX.play('pop');toast(n?`نُقلت ${n} وحدة إلى الرفوف`:'لا شيء ينقل','good');draw()}
+    if(a.dataset.a==='swap'){closeSheet();openPicker(s)}
+    if(a.dataset.a==='clear'){clearSlot(s);SFX.play('pop');toast('أُفرغ الرف وعادت البضاعة للمخزن');closeSheet()}}}
+function openPicker(s){
+  const a=GP.filter(p=>((G.stock[p.i]||0)+(G.shelf[p.i]||0))>0&&slotOf(p.i)<0);
+  openSheet({title:'اختر منتجاً لهذا الرف',html:a.length?a.map(p=>`<div class="li">${thumb(p.i,1)}<div class="t"><b>${esc(p.name)}</b><small class="num">في المخزن ${G.stock[p.i]||0}</small></div><button class="btn soft sm" data-p="${p.i}">ضعه هنا</button></div>`).join(''):'<div class="empty">لا توجد بضاعة بلا رف. اطلب بضاعة جديدة من المورد.</div>'});
+  $('.bd','#sheet').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const pid=+b.dataset.p;G.slots[s]=pid;fillShelf(pid);markDirty();SFX.play('pop');closeSheet();toast('وُضع المنتج على الرف','good')}}
+
+/* ---------- مكتب الإدارة ---------- */
+function openOffice(tab0='staff'){
+  let tab=tab0;
+  const{bd}=openSheet({title:'مكتب الإدارة',html:`<div class="tabs" id="otabs">${[['staff','الموظفون'],['up','الترقيات'],['mis','المهام'],['log','السجل'],['set','الإعدادات']].map(([k,t])=>`<button class="tab ${k===tab?'on':''}" data-t="${k}">${t}</button>`).join('')}</div><div id="ob"></div>`});
+  const R_={
+    staff(){return`<div class="stack"><div><h3 style="margin-bottom:4px">توظيف</h3>${Object.entries(GSTAFF).map(([k,s])=>`<div class="li"><div class="t"><b>${s.t}</b><small>${s.d} • راتب ${gm(s.wage)}/يوم</small></div><button class="btn soft sm" data-h="${k}">وظّف ${gm(s.fee)}</button></div>`).join('')}</div>
+      <div><h3 style="margin-bottom:4px">طاقمك (${G.staff.length})</h3>${G.staff.length?G.staff.map(s=>`<div class="li"><div class="t"><b>${esc(s.name)}</b><small>${GSTAFF[s.role].t} • ${gm(GSTAFF[s.role].wage)}/يوم</small></div><button class="btn bad xs" data-f="${s.id}">تسريح</button></div>`).join(''):'<div class="empty">لا موظفين. أنت تعمل وحدك.</div>'}<div class="hint">الرواتب والإيجار (2,000 دج) تُخصم عند نهاية كل يوم.</div></div></div>`},
+    up(){const wc=15000+(G.cap-300)*40,sc=8000*((G.shelfLv||0)+1);
+      return Object.entries(UPGRADES).map(([k,u])=>`<div class="li"><div class="t"><b>${u.t}</b><small>${u.d}</small></div>${G.up[k]?'<span class="pill good">مُركَّب</span>':`<button class="btn soft sm" data-u="${k}">${gm(u.cost)}</button>`}</div>`).join('')+
+      `<div class="li"><div class="t"><b>توسيع المخزن +200</b><small>السعة الحالية ${G.cap} وحدة</small></div><button class="btn soft sm" data-u="cap">${gm(wc)}</button></div>
+       <div class="li"><div class="t"><b>رفوف أكبر +6 للرف</b><small>المستوى ${G.shelfLv||0} من 5 • السعة الحالية ${shelfCap()}</small></div>${(G.shelfLv||0)>=5?'<span class="pill good">الأقصى</span>':`<button class="btn soft sm" data-u="shelf">${gm(sc)}</button>`}</div>`},
+    mis(){const D=ST.phase==='open'?ST.D:{served:0,sales:0,lost:0,perfect:0,caught:0};
+      return`<div class="hint" style="margin-bottom:6px">تُقيَّم المهام في نهاية اليوم. تتجدد كل يوم.</div>`+G.missions.map(m=>{const d=MPOOL.find(x=>x.id===m.id);const rw=d.rw(m.n);return`<div class="li"><div class="t"><b>${d.t(m.n)}</b><small>التقدم: <span class="num">${d.prog(D,m.n)}</span> • مكافأة ${gm(rw.cash||0)} و ${rw.xp||0} نقطة</small></div></div>`}).join('')},
+    log(){return G.log.length?G.log.slice(0,12).map(l=>`<div class="li"><div class="t"><b>اليوم ${l.day}: ${l.profit>=0?'ربح':'خسارة'} <span class="num" style="color:${l.profit>=0?'var(--good)':'var(--bad)'}">${gm(Math.abs(l.profit))}</span></b><small class="num">${l.served} زبوناً • مبيعات ${gm(l.sales)} • تكاليف ${gm(l.costs)} • ضاع ${l.lost}${l.note?' • '+esc(l.note):''}</small></div></div>`).join(''):'<div class="empty">لم تنهِ أي يوم بعد</div>'},
+    set(){return`<div class="stack"><div><h3 style="margin-bottom:6px">اتجاه الشاشة</h3><div class="hint" style="margin-bottom:8px">يمكنك قلب واجهة اللعبة أو تشغيلها أفقياً حتى عندما يكون تدوير الهاتف مغلقاً.</div><div class="rw"><button class="btn soft sm" data-orient="auto">تلقائي</button><button class="btn soft sm" data-orient="cw">أفقي ↻</button><button class="btn soft sm" data-orient="ccw">أفقي ↺</button><button class="btn soft sm" data-orient="flip">قلب 180°</button></div><div class="hint" id="orientStatus" style="margin-top:6px"></div></div><div class="rw"><button class="btn ${SFX.on?'':'ghost'}" data-s="snd">${SFX.on?'الصوت مفعّل':'الصوت مكتوم'}</button><button class="btn ${G.vib!==false?'':'ghost'}" data-s="vib">${G.vib!==false?'الاهتزاز مفعّل':'الاهتزاز مطفأ'}</button></div>
+      <div><label class="hint" for="vol">مستوى الصوت</label><input type="range" id="vol" min="0" max="1" step="0.1" value="${SFX.vol}" style="width:100%"></div>
+      <div class="rw"><button class="btn ${G.quick?'gold':'ghost'}" data-s="quick">${G.quick?'الكاشير السريع: مفعّل':'الكاشير السريع: مطفأ'}</button></div><div class="hint">الكاشير السريع يخدم الزبون بضغطة واحدة دون آلة حاسبة، لكن بلا بقشيش ونقاط أقل.</div>
+      <div class="tot"><span>ثروتك الحالية</span><b class="num">${gm(gworth())}</b></div><div class="tot"><span>أعلى ثروة</span><b class="num">${gm(Math.max(G.best||0,gworth()))}</b></div>
+      <div class="rw"><button class="btn soft" data-s="save">احفظ الآن</button><button class="btn bad" data-s="new">لعبة جديدة</button></div><div id="newc"></div></div>`}};
+  const draw=()=>{$('#ob').innerHTML=R_[tab]();$$('#otabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))};
+  draw();
+  $('#otabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;draw();bd.scrollTop=0};
+  $('#ob').oninput=e=>{if(e.target.id==='vol')SFX.setVol(+e.target.value)};
+  $('#ob').onchange=e=>{if(e.target.id==='vol')SFX.play('coin')};
+  $('#ob').onclick=e=>{
+    const orient=e.target.closest('[data-orient]');if(orient){applyOrientation(orient.dataset.orient);return}
+    const h=e.target.closest('[data-h]'),f=e.target.closest('[data-f]'),u=e.target.closest('[data-u]'),s=e.target.closest('[data-s]');
+    if(h){const d=GSTAFF[h.dataset.h];if(G.cash<d.fee){toast('النقد غير كافٍ',true);return}G.cash-=d.fee;G.staff.push({id:Math.random().toString(36).slice(2),role:h.dataset.h,name:pick(GNAMES)});rebuildStaff();SFX.play('ok');toast('تم التوظيف','good');draw()}
+    if(f){G.staff=G.staff.filter(x=>x.id!==f.dataset.f);rebuildStaff();SFX.play('pop');draw()}
+    if(u){const k=u.dataset.u;let cost=k==='cap'?15000+(G.cap-300)*40:k==='shelf'?8000*((G.shelfLv||0)+1):UPGRADES[k].cost;
+      if(G.cash<cost){toast('النقد غير كافٍ',true);return}G.cash-=cost;
+      if(k==='cap')G.cap+=200;else if(k==='shelf'){G.shelfLv=(G.shelfLv||0)+1;markDirty()}else G.up[k]=1;
+      SFX.play('register');vib(20);toast('تمت الترقية','good');draw()}
+    if(s){const k=s.dataset.s;
+      if(k==='snd'){SFX.toggle()}
+      if(k==='vib'){G.vib=G.vib===false;}
+      if(k==='quick'){G.quick=!G.quick}
+      if(k==='save'){gsave();toast('تم الحفظ على هذا الجهاز','good')}
+      if(k==='new'){$('#newc').innerHTML='<div class="paper" style="margin-top:6px"><b>سيُحذف كل تقدمك. متأكد؟</b><div class="rw" style="margin-top:8px"><button class="btn bad sm" data-s="newyes">نعم، ابدأ من جديد</button><button class="btn ghost sm" data-s="newno" style="color:var(--ink);border-color:#bbb">إلغاء</button></div></div>';return}
+      if(k==='newno'){$('#newc').innerHTML='';return}
+      if(k==='newyes'){closeSheet();newGame();return}
+      draw()}}}
+
+/* ---------- الكاشير والآلة الحاسبة ---------- */
+const CALC={cur:'0',acc:null,op:null,fresh:true};
+const calcVal=()=>num(CALC.cur);
+function calcEval(){if(CALC.op&&CALC.acc!==null){const a=CALC.acc,b=calcVal();const r=CALC.op==='+'?a+b:CALC.op==='−'?a-b:CALC.op==='×'?a*b:(b===0?0:a/b);CALC.cur=String(Math.round(r*1000)/1000);CALC.acc=null;CALC.op=null;CALC.fresh=true}}
+function calcPress(k){
+  if(/^[0-9]$/.test(k)){CALC.cur=CALC.fresh||CALC.cur==='0'?k:CALC.cur+k;CALC.fresh=false}
+  else if(k==='.'){if(CALC.fresh){CALC.cur='0.';CALC.fresh=false}else if(!CALC.cur.includes('.'))CALC.cur+='.'}
+  else if(k==='C'){CALC.cur='0';CALC.acc=null;CALC.op=null;CALC.fresh=true}
+  else if(k==='⌫'){CALC.cur=CALC.fresh?'0':(CALC.cur.length>1?CALC.cur.slice(0,-1):'0')}
+  else if(k==='='){calcEval()}
+  else{if(CALC.op&&!CALC.fresh)calcEval();CALC.acc=calcVal();CALC.op=k;CALC.fresh=true}
+  SFX.play('key');const d=$('#cd'),x=$('#cx');if(d)d.textContent=CALC.cur;if(x)x.textContent=CALC.op?`${qfmt(CALC.acc)} ${CALC.op}`:''}
+function registerAct(){
+  if(ST.phase!=='open'){toast('افتح المحل أولاً من الباب');return}
+  const c=ST.Q[0];
+  if(!c){toast('لا يوجد زبون في الطابور');return}
+  if(!c.ready){toast('الزبون في الطريق إلى الكاشير');return}
+  if(c.busy)return;
+  if(G.quick){completeSale(c,{quick:true});return}
+  openCashier(c)}
+function openCashier(c){
+  c.busy=true;UI.cashierFor=c;
+  CALC.cur='0';CALC.acc=null;CALC.op=null;CALC.fresh=true;
+  const tot=basketTotal(c);const step=tot<1000?100:tot<5000?500:1000;let pay=Math.ceil(tot/step)*step;if(pay===tot&&Math.random()<.7)pay+=step;
+  const chg=pay-tot;const val={tot:'',chg:''};let sel='tot';
+  const{bd}=openSheet({title:`الزبون: ${c.name}`,tall:true,live:true,onClose:()=>{c.busy=false;c.autoT=0},html:`
+    <div class="cwrap"><div class="stack">
+      <div class="paper"><div class="pl" style="justify-content:space-between"><b>الفاتورة</b><span class="pill brand" style="color:#173c8c;background:#dfe8ff">أعطاك ${gm(pay)}</span></div>
+      ${c.basket.map(b=>`<div class="pl"><span class="th sm">${artSvg(GP[b.pid].name,GP[b.pid].cat)}</span><span>${esc(GP[b.pid].name)}</span><span class="num">${b.q} × ${gm(b.price)}</span></div>`).join('')}</div>
+      <div class="fld"><div class="fv on" data-f="tot"><small>المجموع</small><b id="v-tot">&nbsp;</b></div><div class="fv" data-f="chg"><small>الباقي للزبون</small><b id="v-chg">&nbsp;</b></div></div>
+      <div class="rw nw"><button class="btn soft sm" data-to="1" style="flex:1">انقل الناتج للحقل</button><button class="btn gold sm" id="cfin" style="flex:1">سلّم الطلب</button></div></div>
+    <div class="calc" dir="ltr"><div class="cx" id="cx"></div><div class="cd" id="cd">0</div><div class="ck">${['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','⌫','+'].map(k=>`<button class="${/[÷×−+]/.test(k)?'op':''}" data-k="${k}">${k}</button>`).join('')}<button data-k="C" class="cl2">C</button><button data-k="=" class="eq">=</button></div></div></div>`});
+  const showF=()=>{$('#v-tot').textContent=val.tot||' ';$('#v-chg').textContent=val.chg||' ';$$('.fv',bd).forEach(x=>x.classList.toggle('on',x.dataset.f===sel))};
+  bd.onclick=e=>{
+    const k=e.target.closest('[data-k]');if(k){calcPress(k.dataset.k);return}
+    const f=e.target.closest('[data-f]');if(f){sel=f.dataset.f;SFX.play('key');showF();return}
+    if(e.target.closest('[data-to]')){calcEval();val[sel]=CALC.cur;SFX.play('pop');const d=$('#cd');if(d)d.textContent=CALC.cur;showF();if(sel==='tot'){sel='chg';showF()}return}
+    if(e.target.id==='cfin'){
+      const t=num(val.tot),g=num(val.chg);
+      if(Math.abs(t-tot)>=.5||Math.abs(g-chg)>=.5){c.errs++;toast(Math.abs(t-tot)>=.5?'المجموع غير صحيح':'الباقي غير صحيح',true);vib(60);
+        if(c.errs>=3){toast('ضاق الزبون ذرعاً وغادر',true);G.rep=Math.max(0,G.rep-.5);returnBasket(c);ST.D.lost++;ST.D.angry++;c.angry=true;const q=ST.Q.indexOf(c);closeSheet();if(q>=0)leaveStore(c)}
+        return}
+      closeSheet();completeSale(c,{manual:true})}};
+  showF()}
+
+/* ---------- ملخص اليوم ---------- */
+UI.summary=function(S){
+  const D=S.D,pc=S.profit>=0?'var(--good)':'var(--bad)';
+  openSheet({title:`نهاية اليوم ${S.day}`,noClose:true,html:`<div class="stack">
+    <div class="tot big"><span>${S.profit>=0?'ربح اليوم':'خسارة اليوم'}</span><span class="num" style="color:${pc}">${gm(S.profit)}</span></div>
+    <div class="tot"><span>الزبائن المخدومون</span><span class="num">${D.served} (راضٍ ${D.sat})</span></div>
+    <div class="tot"><span>المبيعات</span><span class="num">${gm(D.sales)}</span></div>
+    <div class="tot"><span>كلفة البضاعة</span><span class="num">${gm(D.cogs)}</span></div>
+    <div class="tot"><span>إيجار ورواتب</span><span class="num">${gm(S.costs)}</span></div>
+    ${D.tips?`<div class="tot"><span>بقشيش (مشمول في المبيعات)</span><span class="num">${gm(D.tips)}</span></div>`:''}
+    <div class="tot"><span>طلبات ضاعت</span><span class="num">${D.lost}${D.empty?` (${D.empty} رف فارغ)`:''}${D.pricey?` (${D.pricey} سعر مرتفع)`:''}</span></div>
+    ${D.thieves?`<div class="tot"><span>لصوص</span><span class="num">أمسكت ${D.caught} من ${D.thieves}</span></div>`:''}
+    ${S.lostGoods?`<div class="tot"><span>بضاعة سُرقت</span><span class="num">${gm(S.lostGoods)}</span></div>`:''}
+    ${D.restockNote?`<div class="pill good" style="white-space:normal">${esc(D.restockNote)}</div>`:''}
+    ${S.note?`<div class="pill brand" style="white-space:normal">${esc(S.note)}</div>`:''}
+    ${D.want>D.served+D.angry+Math.ceil(D.lost/2)&&D.empty>2?'<div class="pill warn" style="white-space:normal">رفوف فارغة أضاعت مبيعات. أعد ملأها أو وظّف مساعد رفوف.</div>':''}
+    ${G.cash<0?'<div class="pill bad" style="white-space:normal">رصيدك سالب! خفّض الرواتب أو ارفع الأسعار.</div>':''}
+    <div><h3 style="margin:6px 0 2px">مهام اليوم</h3>${S.mres.map(r=>`<div class="li"><div class="t"><b>${r.def.t(r.m.n)}</b><small>${r.ok?`أُنجزت: +${gm(r.rw.cash||0)} و ${r.rw.xp||0} نقطة`:'لم تُنجز'}</small></div><span class="pill ${r.ok?'good':''}">${r.ok?'✓':'—'}</span></div>`).join('')}</div>
+    </div>`,footer:'<button class="btn gold" id="nextd" style="flex:1;min-height:48px">اليوم التالي</button>'});
+  $('#nextd').onclick=()=>{closeSheet();toPrep()}};
+
+/* ---------- القائمة والمساعدة ---------- */
+function openMenu(){
+  openSheet({title:'القائمة',html:`<div class="stack"><button class="btn" data-m="go">تابع اللعب</button><button class="btn soft" data-m="help">كيف تلعب؟</button><button class="btn soft" data-m="set">الإعدادات والحفظ</button><button class="btn ghost" data-m="home">الشاشة الرئيسية</button></div>`});
+  $('.bd','#sheet').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;
+    if(k==='go')closeSheet();
+    if(k==='help'){closeSheet();openHelp()}
+    if(k==='set'){closeSheet();openOffice('set')}
+    if(k==='home'){gsave();closeSheet();toHome()}}}
+function openHelp(){
+  openSheet({title:'كيف تلعب؟',html:`<div class="stack">
+    <div class="li"><div class="t"><b>1. اطلب البضاعة</b><small>امشِ إلى المورد (الشاشة الزرقاء على اليسار) واشترِ بالجملة. تتوزع المنتجات على الرفوف تلقائياً.</small></div></div>
+    <div class="li"><div class="t"><b>2. املأ الرفوف وحدّد الأسعار</b><small>اقترب من أي رف واضغط الزر الذهبي. الرف الفارغ والسعر المرتفع يُضيعان الزبائن.</small></div></div>
+    <div class="li"><div class="t"><b>3. افتح المحل</b><small>من الباب في الأسفل. الزبائن يتجولون ثم يصطفون عند الكاشير.</small></div></div>
+    <div class="li"><div class="t"><b>4. اخدم الزبائن</b><small>قف خلف الكاشير (يمين المحل) واضغط «اخدم». احسب المجموع والباقي بالآلة الحاسبة. الوقت يؤثر على البقشيش.</small></div></div>
+    <div class="li"><div class="t"><b>5. أمسك اللصوص ونظّف</b><small>اركض نحو اللص لتمسكه. امشِ فوق البقع لتنظيفها.</small></div></div>
+    <div class="li"><div class="t"><b>6. طوّر محلك</b><small>وظّف طاقماً وركّب ترقيات من مكتب الإدارة وأنجز مهام اليوم.</small></div></div></div>`,footer:'<button class="btn gold" id="hok" style="flex:1">فهمت</button>'});
+  $('#hok').onclick=closeSheet}
+
+/* ================= الشريط العلوي والتعليمات ================= */
+function objective(){
+  if(ST.phase==='open'){
+    const D=ST.D,left=Math.max(0,ST.dur-ST.t),h=ST.Q[0],auto=gcount('cashier')>0;
+    let t=`خدمت <b>${D.served}</b> • ضاع ${D.lost} • طابور ${ST.Q.length}`,z=null;
+    if(ST.thiefOn){t='<b>لص!</b> اركض نحوه وأمسكه'}
+    else if(h&&h.ready&&!auto&&!h.busy){t='<b>زبون ينتظر عند الكاشير</b>';z='register'}
+    return{t,z}}
+  if(ST.phase==='prep'){
+    const slotted=G.slots.some(p=>p>=0),sh=gshelf(),stk=gstock();
+    if(!slotted||(sh===0&&stk===0))return{t:'<b>اذهب إلى المورد</b> واشترِ بضاعة',z:'supplier'};
+    if(sh===0)return{t:'<b>املأ الرفوف:</b> اقترب من رف واضغط الزر الذهبي',z:'shelf'};
+    const low=G.slots.some(p=>p>=0&&(G.shelf[p]||0)<4&&(G.stock[p]||0)>0);
+    if(low)return{t:'بعض الرفوف شبه فارغة. املأها قبل الافتتاح',z:'shelf'};
+    return{t:`جاهز لليوم ${G.day}؟ <b>افتح المحل من الباب</b>`,z:'door'}}
+  return{t:'',z:null}}
+let lastBanner='';
+function hudNow(){ST.lastHud=0}
+function hudUpdate(){
+  if(!G)return;
+  const lv=glevel(),lo=GLV(lv),hi=GLV(lv+1),xp=(G.xp-lo)/(hi-lo)*100;
+  const chip=(l,v,m,cls='')=>`<div class="chip"><small>${l}</small><b class="num">${v}</b>${m!=null?`<div class="meter ${cls}"><i style="width:${clamp(m,0,100)}%"></i></div>`:''}</div>`;
+  $('#top').innerHTML=chip('النقد',gm(G.cash))+chip(ST.phase==='open'?'اليوم '+G.day:'اليوم',ST.phase==='open'?fmtT(Math.max(0,ST.dur-ST.t)):G.day,ST.phase==='open'?ST.t/ST.dur*100:null,'good')+chip('المستوى',lv,xp)+chip('السمعة',Math.round(G.rep)+'/100',G.rep,G.rep<30?'bad':'good')+chip('الأوساخ',Math.round(G.dirt)+'%',G.dirt,G.dirt>60?'bad':G.dirt>35?'warn':'good')+chip('المخزون',`${gunits()}/${G.cap}`,gunits()/G.cap*100,gunits()/G.cap>.9?'warn':'');
+  const ob=objective(),ev=curEv();
+  const html=`${ob.t}${ev.t&&ST.phase!=='summary'?`<span class="ev">${esc(ev.t)}</span>`:''}`;
+  if(html!==lastBanner){$('#banner').innerHTML=html;lastBanner=html}
+  ST.obZ=ob.z}
+function actUpdate(){
+  const a=$('#act');const z=ST.zone;
+  if(UI.sheetOpen||ST.phase==='boot'||ST.phase==='summary'||!z){if(!a.hidden)a.hidden=true;return}
+  let b=z.v,s=z.t,go=false;
+  if(z.k==='shelf'){const pid=G.slots[z.s];b=pid>=0?'الرف':'رف فارغ';s=pid>=0?GP[pid].name:'اختر منتجاً'}
+  if(z.k==='register'){const h=ST.Q[0];if(h&&h.ready){b=G.quick?'اخدم بسرعة':'اخدم الزبون';s=h.name;go=true}else{b='الكاشير';s='لا زبون الآن'}}
+  if(z.k==='door'){if(ST.phase==='open'){b='المحل مفتوح';s='اخدم الزبائن'}else{b='افتح المحل';s=`ابدأ اليوم ${G.day}`;go=true}}
+  const key=b+'|'+s+'|'+go;if(a.dataset.k!==key){a.dataset.k=key;$('b',a).textContent=b;$('small',a).textContent=s;a.classList.toggle('go',go)}
+  if(a.hidden)a.hidden=false}
+function doAction(){
+  const z=ST.zone;if(!z||UI.sheetOpen||ST.phase==='boot'||ST.phase==='summary')return;
+  SFX.play('key');vib(10);
+  switch(z.k){
+    case'supplier':if(ST.phase==='open'){toast('الموردون مغلقون أثناء ساعات العمل');return}openSupplier();break;
+    case'office':openOffice();break;
+    case'store':openStore();break;
+    case'register':registerAct();break;
+    case'door':if(ST.phase==='prep')startDay();else toast('المحل مفتوح الآن');break;
+    case'shelf':openShelf(z.s);break}}
+
+/* ================= الإدخال ================= */
+function setupInput(){
+  const joy=$('#joy'),base=$('#joyBase'),knob=$('#joyKnob');let jid=null,jc=null;
+  const reset=()=>{jid=null;INPUT.jx=INPUT.jy=0;knob.style.transform='';base.classList.remove('on');base.style.left='';base.style.top=''};
+  joy.addEventListener('pointerdown',e=>{if(jid!==null)return;jid=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch{}
+    const pt=pointerLocal(e.clientX,e.clientY);jc=pt;base.style.left=pt.x+'px';base.style.top=pt.y+'px';base.classList.add('on');e.preventDefault()});
+  joy.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;const pt=pointerLocal(e.clientX,e.clientY);let dx=pt.x-jc.x,dy=pt.y-jc.y;const L=Math.hypot(dx,dy),M=50;if(L>M){dx=dx/L*M;dy=dy/L*M}
+    knob.style.transform=`translate(${dx}px,${dy}px)`;INPUT.jx=dx/M;INPUT.jy=dy/M});
+  const jend=e=>{if(e.pointerId===jid)reset()};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);joy.addEventListener('lostpointercapture',jend);
+  const cp=$('#camPad');let cid=null,cl=null;
+  if(PC_FIRST_PERSON){cp.title='حرّك الفأرة للنظر — انقر لتفعيل/إيقاف قفل المؤشر';cp.style.cursor='crosshair';
+    cp.addEventListener('click',()=>{if(!UI.sheetOpen&&document.pointerLockElement!==cp&&cp.requestPointerLock)cp.requestPointerLock()});
+    document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==cp||UI.sheetOpen)return;CAM.yaw-=e.movementX*.0025;CAM.pitch=clamp(CAM.pitch+e.movementY*.0022,-.62,.62)});
+    document.addEventListener('pointerlockchange',()=>{cp.style.cursor=document.pointerLockElement===cp?'none':'crosshair'});
+  }
+  cp.addEventListener('pointerdown',e=>{if(cid!==null)return;cid=e.pointerId;try{cp.setPointerCapture(e.pointerId)}catch{}cl=pointerLocal(e.clientX,e.clientY);e.preventDefault()});
+  cp.addEventListener('pointermove',e=>{if(e.pointerId!==cid)return;const pt=pointerLocal(e.clientX,e.clientY);CAM.yaw-=(pt.x-cl.x)*.0065;CAM.pitch=clamp(CAM.pitch+(pt.y-cl.y)*.004,PC_FIRST_PERSON?-.62:.5,PC_FIRST_PERSON?.62:1.3);cl=pt});
+  const cend=e=>{if(e.pointerId===cid)cid=null};cp.addEventListener('pointerup',cend);cp.addEventListener('pointercancel',cend);cp.addEventListener('lostpointercapture',cend);
+  $('#app').addEventListener('wheel',e=>{if(UI.sheetOpen)return;CAM.zoom=clamp(CAM.zoom+e.deltaY*.001,.6,1.6)},{passive:true});
+  $('#act').addEventListener('click',doAction);
+  $('#menuBtn').addEventListener('click',()=>{if(UI.sheetOpen||ST.phase==='boot'||ST.phase==='summary')return;openMenu()});
+  const sp=$('#bSpeed');sp.addEventListener('click',()=>{ST.speed=ST.speed===1?2:1;sp.textContent='×'+ST.speed;sp.classList.toggle('on',ST.speed>1)});
+  const sn=$('#bSnd');sn.addEventListener('click',()=>{SFX.toggle();sn.classList.toggle('on',!SFX.on)});sn.classList.toggle('on',!SFX.on);
+  const zm=['1','1.3','.78'];let zi=0;$('#bZoom').addEventListener('click',()=>{zi=(zi+1)%zm.length;CAM.zoom=+zm[zi]});
+  addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName||''))return;const k=e.key.length===1?e.key.toLowerCase():e.key;INPUT.keys[k]=true;
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
+    if(k==='e'||k==='Enter'||k===' '){if(!UI.sheetOpen)doAction();e.preventDefault()}
+    if(k==='Escape'){if(UI.sheetOpen&&!UI.noClose)closeSheet()}});
+  addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;INPUT.keys[k]=false});
+  addEventListener('blur',()=>{INPUT.keys={};reset()});
+  document.addEventListener('contextmenu',e=>e.preventDefault())}
+/* ================= التشغيل ================= */
+let batchMain=null,batchProd=null,lastT=0,bootT=0;
+function startSession(isNew){
+  ST.phase='prep';ST.t=0;ST.custs=[];ST.Q=[];ST.stains=[];ST.spawn=[];ST.thiefOn=false;
+  P.x=DOOR.x;P.z=4.6;P.ry=Math.PI;CAM.yaw=0;CAM.pitch=0;CAM.zoom=1;CAM.tx=P.x;CAM.tz=P.z;
+  syncStains();rebuildStaff();markDirty();setLightT(0);
+  $('#boot').hidden=true;lastBanner='';hudNow();
+  if(isNew){setTimeout(openHelp,250)}}
+function newGame(){gnew();gsave();startSession(true)}
+function toHome(){ST.phase='boot';$('#boot').hidden=false;$('#bContinue').hidden=!ls.get(SAVEKEY)}
+
+function drawWorld(now){
+  const T=now/1000;
+  R.drawStatic(batchMain);R.drawStatic(batchProd);
+  const gl=R.gl;
+  /* دوائر التفاعل على الأرض */
+  if(ST.phase!=='boot'&&ST.phase!=='summary'){
+    const hotKey=ST.obZ,pulse=1+Math.sin(T*4)*.06;
+    for(const z of ZONES){
+      if(z.k==='shelf'){if(ST.zone!==z&&!(hotKey==='shelf'&&G.slots[z.s]>=0&&(G.shelf[z.s>=0?G.slots[z.s]:0]||0)<4&&(G.stock[G.slots[z.s]]||0)>0))continue}
+      const hot=z.k===hotKey||(hotKey==='shelf'&&z.k==='shelf'),near=ST.zone===z;
+      if(!hot&&!near&&z.k!=='shelf'&&Math.hypot(z.x-P.x,z.z-P.z)>7)continue;
+      const col=hot?[1,.72,.2]:near?[.5,.9,1]:[.8,.9,1];
+      R.part('cyl',z.x,.025,z.z,0,0,0,0,0,0,0,0,z.r*1.6*(hot?pulse:1),.02,z.r*1.6*(hot?pulse:1),col,hot?.55:near?.5:.22,1)}}
+  /* بقع الأرض */
+  for(const s of ST.stains)R.part('cyl',s.x,.02,s.z,0,0,0,0,0,0,0,0,s.r*2,.015,s.r*2*.8,[.36,.27,.18],.85);
+  /* حلقة اللص */
+  for(const s of ST.staff)drawPerson(s,s.look);
+  for(const c of ST.custs){if(c.dead)continue;drawPerson({x:c.x,z:c.z,ry:c.ry,ph:c.ph,moving:c.moving,carry:c.basket.length>0||c.loot},c.look)}
+  if(!PC_FIRST_PERSON)drawPerson({x:P.x,z:P.z,ry:P.ry,ph:P.ph,moving:P.moving},P.look);
+  /* لافتة النيون */
+  if(G&&G.up.neon){const k=.75+.25*Math.sin(T*3);R.part('box',-1,2.55,6.9,0,0,0,0,0,0,0,0,3.5,.05,.05,[1*k,.35*k,.7*k],1,1)}
+  /* إجمالي الزبون الأول على الشاشة */
+  const q=ST.phase!=='boot'&&ST.Q[0],tot=String(q&&q.ready?Math.round(basketTotal(q)):0);
+  for(const d of[-1,1])glyphs(tot,.035,(dx,dy)=>R.part('box',6.9+d*.056,1.61+dy,1.35+d*-dx,0,0,0,0,0,0,0,0,.01,.033,.033,[.3,1,.5],1,1));
+  /* أبواب وواجهة زجاجية */
+  const glass=(x,w,y,h,z)=>R.part('box',x,y,z,0,0,0,0,0,0,0,0,w,h,.02,[.6,.82,.95],.16,1);
+  for(const[a,b]of[[-9.5,-6.3],[-5.9,-2.5],[.5,3.7],[4.1,7.3]])glass((a+b)/2,b-a,1.47,2.05,7);
+  for(const x of[-2.5,.5]){glass(x,.9,1.25,2.5,6.9);R.part('box',x+(x<-1?.4:-.4),1.15,6.88,0,0,0,0,0,0,0,0,.04,.7,.04,[.85,.87,.9])}
+}
+
+function labels(){
+  LBL.begin();
+  if(ST.phase!=='boot'&&G){
+    if(ST.phase==='boot'&&Math.hypot(P.x+1,P.z-6)>4.5)LBL.put('sign','sign','NACH Market',-1,4.1,7.2);
+    const hot=ST.obZ;
+    for(const z of ZONES){if(z.k==='shelf')continue;
+      const d=Math.hypot(z.x-P.x,z.z-P.z);if(d>9&&z.k!==hot)continue;
+      let t=z.t;if(z.k==='door'&&ST.phase==='open')t='المحل مفتوح';
+      LBL.put('z'+z.k,'zone'+(z.k===hot?' hot':''),esc(t),z.ax,2.5,z.az)}
+    const z=ST.zone;
+    if(z&&z.k==='shelf'&&!UI.sheetOpen){const pid=G.slots[z.s];
+      LBL.put('zs','zone hot',pid>=0?`${esc(GP[pid].name)} • <span class="num">${G.shelf[pid]||0}/${shelfCap()}</span> • <span class="num">${gm(gprice(pid))}</span>`:'رف فارغ',z.x,2.4,z.z-1.3)}
+    for(const c of ST.custs){if(c.dead)continue;
+      if(c.bub)LBL.put('b'+c.id,'bub '+c.bub.cls,esc(c.bub.text),c.x,2.0,c.z);
+      if(c.state==='qwait'||c.state==='qwalk'){const f=clamp(c.pat/c.patMax,0,1);LBL.put('p'+c.id,'pat',`<i style="width:${f*100}%;background:${f<.3?'var(--bad)':f<.6?'var(--warn)':'var(--good)'}"></i>`,c.x,1.85,c.z,34)}}
+    for(let i=POPS.length-1;i>=0;i--){const p=POPS[i];LBL.put('pp'+p.id,'pop num '+p.cls,esc(p.text),p.x,p.y+p.t*.8,p.z)}}
+  LBL.end()}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!R.ok)return;
+  const real=Math.min(.05,(now-lastT)/1000||0);lastT=now;
+  const paused=ST.phase==='boot'||ST.phase==='summary'||document.hidden||(UI.sheetOpen&&!UI.live);
+  const dt=paused?0:real*ST.speed;
+  if(G&&ST.phase!=='boot'){
+    if(dt>0)stepGame(dt);
+    for(let i=POPS.length-1;i>=0;i--){POPS[i].t+=real;if(POPS[i].t>POPS[i].life)POPS.splice(i,1)}
+    const k=1-Math.exp(-real*7);
+    if(!PC_FIRST_PERSON){CAM.tx+=(clamp(P.x,-8,8)-CAM.tx)*k;CAM.tz+=(clamp(P.z,-4.5,5)-CAM.tz)*k;CAM.ty=.9;}
+    if(ST.dirty){R.free(batchProd);batchProd=R.batch(buildProducts());ST.dirty=false}
+    if(now-ST.lastHud>180){ST.lastHud=now;hudUpdate()}
+    actUpdate()
+  }else{
+    bootT+=real;CAM.yaw=Math.sin(bootT*.12)*.9+.5;CAM.pitch=.62;CAM.tx=0;CAM.tz=0;CAM.ty=.8;CAM.zoom=1.55;
+    if(G&&ST.dirty){R.free(batchProd);batchProd=R.batch(buildProducts());ST.dirty=false}}
+  beginFrame();
+  if(!G){R.drawStatic(batchMain)}else drawWorld(now);
+  labels()}
+
+function cloudStatus(msg){const el=document.getElementById('cloudStatus');if(el)el.textContent=msg}
+function cloudUI(){const on=!!cloudUser;$('#cloudSignup').hidden=on;$('#cloudLogin').hidden=on;$('#cloudSync').hidden=!on;$('#cloudLogout').hidden=!on;cloudStatus(on?'متصل بالحساب: '+cloudUser.email:'غير مسجل الدخول — تقدمك محفوظ على هذا الجهاز')}
+async function cloudInit(){
+  if(!window.supabase||!window.supabase.createClient){cloudStatus('تعذر تحميل خدمة الحسابات؛ تحقق من الإنترنت');return}
+  cloudClient=window.supabase.createClient(CLOUD_URL,CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  const {data:{session}}=await cloudClient.auth.getSession();cloudUser=session?.user||null;cloudUI();
+  cloudClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null;cloudUI()});
+}
+async function cloudSave(){
+  if(!cloudClient||!cloudUser||!G||cloudBusy)return;cloudBusy=true;
+  try{
+    const {error}=await cloudClient.from('game_saves').upsert({user_id:cloudUser.id,data:G,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(error)throw error;
+    const name=(cloudUser.email||'Player').split('@')[0].slice(0,30)||'Player';
+    const worth=Math.round(gworth()),day=G.day||1;
+    const prof=await cloudClient.from('game_profiles').upsert({user_id:cloudUser.id,display_name:name,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(prof.error)throw prof.error;
+    const score=await cloudClient.from('game_scores').upsert({user_id:cloudUser.id,display_name:name,net_worth:worth,day,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(score.error)throw score.error;
+    cloudStatus('تمت مزامنة تقدمك سحابياً ✓');
+  }finally{cloudBusy=false}
+}
+async function cloudPull(){
+  if(!cloudClient||!cloudUser)throw new Error('سجّل الدخول أولاً');
+  const {data,error}=await cloudClient.from('game_saves').select('data,updated_at').eq('user_id',cloudUser.id).maybeSingle();if(error)throw error;
+  if(data?.data&&Array.isArray(data.data.slots)&&data.data.slots.length===NSLOT&&typeof data.data.cash==='number'){
+    G=data.data;ls.set(SAVEKEY,G);if(!G.missions)G.missions=[];gload();markDirty();$('#bContinue').hidden=false;cloudStatus('تم تحميل آخر حفظ من السحابة ✓');return true;
+  }
+  if(G){await cloudSave();cloudStatus('تم رفع حفظ هذا الجهاز إلى السحابة ✓')}else cloudStatus('لا يوجد حفظ سحابي بعد');return false;
+}
+async function cloudAuth(mode){
+  if(!cloudClient)await cloudInit();if(!cloudClient)return;
+  const email=prompt('أدخل بريدك الإلكتروني:');if(!email)return;
+  const password=prompt('أدخل كلمة مرور (8 أحرف على الأقل):');if(!password)return;
+  if(password.length<8){alert('كلمة المرور يجب أن تكون 8 أحرف على الأقل');return}
+  cloudStatus('جارٍ الاتصال...');
+  const result=mode==='signup'?await cloudClient.auth.signUp({email:email.trim(),password}):await cloudClient.auth.signInWithPassword({email:email.trim(),password});
+  if(result.error){cloudStatus('تعذر الدخول: '+result.error.message);alert(result.error.message);return}
+  cloudUser=result.data.user||result.data.session?.user||null;cloudUI();
+  if(mode==='signup'&&!result.data.session){cloudStatus('تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.');alert('تم إنشاء الحساب. إذا طُلب تأكيد البريد، افتح رسالة Supabase ثم سجّل الدخول.');return}
+  try{await cloudPull()}catch(e){cloudStatus('تم الدخول، لكن المزامنة لم تكتمل: '+e.message)}
+}
+
+function boot(){
+  let savedOrient='auto';try{savedOrient=localStorage.getItem(ORIENT_KEY)||'auto'}catch{}applyOrientation(savedOrient,false);
+  $('#cloudSignup').onclick=()=>cloudAuth('signup');$('#cloudLogin').onclick=()=>cloudAuth('login');
+  $('#cloudSync').onclick=async()=>{try{if(G)await cloudSave();else await cloudPull()}catch(e){cloudStatus('فشلت المزامنة: '+e.message)}};
+  $('#cloudLogout').onclick=async()=>{if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;cloudUI()};
+  cloudInit().catch(e=>cloudStatus('خطأ في خدمة الحسابات: '+e.message));
+  const cv=$('#gl');
+  LBL.host=$('#labels');
+  if(!initR(cv)){$('#boot').innerHTML='<div id="nogl"><h2>المتصفح لا يدعم WebGL</h2><p>جرّب متصفحاً أحدث أو فعّل تسريع العتاد.</p></div>';return}
+  batchMain=R.batch(buildMain());
+  setupInput();
+  const has=ls.get(SAVEKEY)&&true;
+  $('#bContinue').hidden=!has;
+  $('#bContinue').onclick=()=>{SFX.init();if(gload())startSession(false);else{newGame()}};
+  $('#bStart').onclick=()=>{SFX.init();newGame()};
+  if(has){/* معاينة المحل المحفوظ خلف الشاشة الرئيسية */if(gload()){markDirty()}}
+  ST.phase='boot';lastT=performance.now();requestAnimationFrame(frame);
+  setInterval(()=>{if(G&&ST.phase==='prep')gsave()},15000)}
+boot();
+</script>
+
+</body></html>
